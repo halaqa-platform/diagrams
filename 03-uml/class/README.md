@@ -9,7 +9,7 @@ This diagram represents the main classes of the Quran Learning Platform, includi
 new mermaid file for the code but it's not working:
 [***View Code***](https://mermaid.ai/d/def8c4e4-1e80-45d5-a7a3-df948d3177a8) 
 
-[***HTML version***](https://halaqa-platform.github.io/diagrams/03-uml/Athar_Interactive_Class_Diagram.html)
+[***HTML version***](https://halaqa-platform.github.io/diagrams/03-uml/class/Athar_Interactive_Class_Diagram.html)
 
 [***The simplified version***](https://mermaid.ai/d/bfd14703-f8ff-429c-bb78-c79b356bb41b)
 
