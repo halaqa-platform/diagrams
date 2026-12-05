@@ -1,0 +1,21 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam state {
+ BackgroundColor #F4F6FA
+ BorderColor #344054
+ FontColor #172033
+}
+skinparam ArrowColor #344054
+skinparam dpi 160
+title Course archival
+[*] --> Unarchived : create [scoped admin or approved proposal]\n/ persist course and generated sessions
+[*] --> Unarchived : publish [independent teacher verified for\ndiscipline] / persist course and generated\nsessions
+Unarchived --> Archived : archive [scoped academy admin] / set\nArchivedAt and refresh Revision
+Archived --> Archived : repeat archive [same scope] / retain\ntimestamp
+note right of Archived
+Catalogue excludes archived rows. Restore
+is not evidenced.
+end note
+@enduml

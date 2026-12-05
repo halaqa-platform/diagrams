@@ -1,0 +1,20 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam state {
+ BackgroundColor #F4F6FA
+ BorderColor #344054
+ FontColor #172033
+}
+skinparam ArrowColor #344054
+skinparam dpi 160
+title Independent teacher application
+[*] --> Draft : create [eligible applicant, no draft or\npending or approved application]
+Draft --> Draft : edit or upload [own draft and valid data\nor file] / update details or store\nattachment
+Draft --> Pending : submit [own current draft and validated\napplication] / persist submission time
+Pending --> Approved : approve [system admin, still pending] /\nrecord decision, create Teacher if needed,\ngrant role
+Pending --> Rejected : reject [system admin, still pending, valid\nreason] / record decision and reason
+Approved --> [*]
+Rejected --> [*]
+@enduml

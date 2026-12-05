@@ -1,0 +1,16 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam state {
+ BackgroundColor #F4F6FA
+ BorderColor #344054
+ FontColor #172033
+}
+skinparam ArrowColor #344054
+skinparam dpi 160
+title Study Partner Request
+[*] --> Pending : request [eligible peer]
+Pending --> Accepted : recipient accepts
+Pending --> Declined : recipient declines
+@enduml

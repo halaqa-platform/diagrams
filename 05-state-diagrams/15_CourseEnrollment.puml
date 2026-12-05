@@ -1,0 +1,17 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam state {
+ BackgroundColor #F4F6FA
+ BorderColor #344054
+ FontColor #172033
+}
+skinparam ArrowColor #344054
+skinparam dpi 160
+title Course Enrollment
+[*] --> Active : open free join [capacity and\nprerequisites]
+[*] --> Active : approved request [eligible]
+[*] --> Active : confirmed checkout [eligible]
+Active --> Inactive : withdraw or authorized removal
+@enduml

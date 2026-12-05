@@ -1,0 +1,17 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam state {
+ BackgroundColor #F4F6FA
+ BorderColor #344054
+ FontColor #172033
+}
+skinparam ArrowColor #344054
+skinparam dpi 160
+title Academy aggregate approval
+[*] --> Pending : register [valid academy and applicant] /\ncreate pending request, lock admin,\nattempt email
+Pending --> Approved : approve [system admin, pending request] /\nclear admin lockout, attempt decision\nemail
+Pending --> Rejected : reject [system admin, pending request,\nvalid reason] / record decision, attempt\nemail
+Rejected --> Pending : resubmit [rejected academy and latest\nrejected request, linked admin, valid\npassword] / create new request, preserve\nhistory, lock admin
+@enduml

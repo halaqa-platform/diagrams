@@ -1,0 +1,19 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam state {
+ BackgroundColor #F4F6FA
+ BorderColor #344054
+ FontColor #172033
+}
+skinparam ArrowColor #344054
+skinparam dpi 160
+title Email verification
+[*] --> Unconfirmed : register locally [valid registration] /\ncreate account and attempt verification\ndelivery
+[*] --> Confirmed : Google signup [verified email and new\nidentity] / create user and Student
+Unconfirmed --> Unconfirmed : resend [eligible account] / attempt\nverification email
+Unconfirmed --> Confirmed : verify [valid Identity token] / set\nEmailConfirmed
+Unconfirmed --> Confirmed : Google sign-in [verified email and account\nnot locked] / link as applicable and\nconfirm
+Confirmed --> Confirmed : verify again [token still valid] / already\nconfirmed
+@enduml

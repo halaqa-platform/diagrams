@@ -1,0 +1,19 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam state {
+ BackgroundColor #F4F6FA
+ BorderColor #344054
+ FontColor #172033
+}
+skinparam ArrowColor #344054
+skinparam dpi 160
+title Refresh-token lifecycle
+[*] --> Active : issue [successful auth] / persist hash and\nexpiry
+Active --> Expired : clock reaches ExpiresAt [RevokedAt absent]
+Active --> Revoked : logout or logout all [token match or\nauthorized caller] / stamp RevokedAt
+Expired --> Revoked : logout or logout all [matching unrevoked\ntoken] / stamp RevokedAt
+Active --> Revoked : refresh [unexpired, unrevoked, account not\nlocked] / issue and link successor
+Revoked --> Revoked : replay rotated token [successor set] /\nrevoke remaining tokens
+@enduml

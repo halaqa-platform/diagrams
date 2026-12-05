@@ -1,0 +1,18 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam state {
+ BackgroundColor #F4F6FA
+ BorderColor #344054
+ FontColor #172033
+}
+skinparam ArrowColor #344054
+skinparam dpi 160
+title Subscription
+[*] --> Active : confirmed payment
+Active --> PastDue : deadline passes unpaid / alert provider
+PastDue --> Active : confirmed payment
+Active --> Cancelled : cancel
+PastDue --> Cancelled : cancel
+@enduml

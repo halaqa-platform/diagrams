@@ -1,0 +1,19 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam state {
+ BackgroundColor #F4F6FA
+ BorderColor #344054
+ FontColor #172033
+}
+skinparam ArrowColor #344054
+skinparam dpi 160
+title Academy teacher membership
+[*] --> Active : accept invitation [confirmed eligible\ninvitee and no deactivated membership] /\ncreate row and ensure Teacher role
+Active --> Deactivated : deactivate [scoped admin of approved\nacademy] / stamp DeactivatedAt
+note right of Deactivated
+Invitation acceptance does not reactivate
+this teacher membership.
+end note
+@enduml

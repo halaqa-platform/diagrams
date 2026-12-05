@@ -1,0 +1,17 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam state {
+ BackgroundColor #F4F6FA
+ BorderColor #344054
+ FontColor #172033
+}
+skinparam ArrowColor #344054
+skinparam dpi 160
+title Waitlist Entry
+[*] --> Waiting : join [course full]
+Waiting --> Offered : seat opens / notify first student
+Offered --> Accepted : accept within 48 hours
+Offered --> Expired : offer expires
+@enduml

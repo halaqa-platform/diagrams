@@ -1,0 +1,16 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam state {
+ BackgroundColor #F4F6FA
+ BorderColor #344054
+ FontColor #172033
+}
+skinparam ArrowColor #344054
+skinparam dpi 160
+title Academy admin membership
+[*] --> Active : grant [owner of approved academy,\nconfirmed unique user, no other academy\nassignment] / save admin and Identity role
+Active --> Deactivated : deactivate [approved academy owner, scoped\nnon-owner target] / stamp DeactivatedAt
+Deactivated --> Active : regrant [owner and eligible same-academy\nadmin] / clear DeactivatedAt and ensure\nrole
+@enduml

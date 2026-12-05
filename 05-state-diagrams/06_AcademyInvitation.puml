@@ -1,0 +1,24 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam state {
+ BackgroundColor #F4F6FA
+ BorderColor #344054
+ FontColor #172033
+}
+skinparam ArrowColor #344054
+skinparam dpi 160
+title Academy invitation
+[*] --> Pending : send [scoped admin, valid email, no\nexisting membership or active invite] /\nsave hash and attempt email
+Pending --> Pending : resend [scoped admin and before expiry] /\nreplace token hash, extend expiry, attempt\nemail
+Pending --> Accepted : accept [confirmed matching invitee, active\ntoken, approved academy, no deactivated\nmembership] / create membership if needed,\nensure Teacher role
+Pending --> Declined : decline [confirmed matching invitee,\nactive token, approved academy] / persist\ndecline
+Pending --> Cancelled : cancel [scoped admin and before expiry] /\npersist cancellation
+Pending --> Expired : another send [matching pending invite has\nelapsed] / persist expiry
+note right of Pending
+Elapsed invitations fail active guards
+before expiry is persisted. A delivery
+failure can leave a pending row.
+end note
+@enduml

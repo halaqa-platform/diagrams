@@ -1,0 +1,18 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam state {
+ BackgroundColor #F4F6FA
+ BorderColor #344054
+ FontColor #172033
+}
+skinparam ArrowColor #344054
+skinparam dpi 160
+title Academy request approval
+[*] --> Pending : submit registration or eligible\nresubmission / create request
+Pending --> Approved : approve [system admin, pending, positive\nreviewer ID] / store reviewer and time,\nclear reason
+Pending --> Rejected : reject [system admin, pending, positive\nreviewer ID, reason at most 500 chars] /\nstore review metadata and reason
+Approved --> [*]
+Rejected --> [*]
+@enduml

@@ -1,0 +1,18 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam state {
+ BackgroundColor #F4F6FA
+ BorderColor #344054
+ FontColor #172033
+}
+skinparam ArrowColor #344054
+skinparam dpi 160
+title Course request review
+[*] --> Pending : submit [active academy teacher, approved\nacademy, valid proposal] / persist\ndetails, schedule and tags
+Pending --> Approved : approve [scoped admin, teacher still\neligible, active tags, valid comment] /\ncreate course and sessions, save reviewer,\nattempt email
+Pending --> Rejected : reject [scoped admin, valid reason at most\n500 chars] / record review and reason,\nattempt email
+Approved --> [*]
+Rejected --> [*]
+@enduml

@@ -1,0 +1,18 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam state {
+ BackgroundColor #F4F6FA
+ BorderColor #344054
+ FontColor #172033
+}
+skinparam ArrowColor #344054
+skinparam dpi 160
+title Feed Post
+[*] --> Pending : student submits
+[*] --> Published : authorized teacher or academy posts
+Pending --> Published : teacher approves
+Pending --> Rejected : teacher rejects
+Published --> Removed : authorized moderation
+@enduml
