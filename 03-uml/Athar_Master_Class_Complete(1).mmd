@@ -1,0 +1,1560 @@
+---
+title: Athar GP I — Complete unified class diagram
+config:
+  look: classic
+  maxTextSize: 200000
+  maxEdges: 2000
+---
+classDiagram
+direction LR
+%% Exact C# syntax, defaults, and branch provenance: Operations_Inventory.md.
+%% UML associations and navigations are two representations of the same mapped facts.
+note "Integrated = Backend dev. Branch labels identify independent source snapshots. Proposed classes, members and links are GP I design."
+class IdentityUserLong {
+  <<external>>
+}
+class User {
+  <<integrated>>
+  +string Name
+  +Gender? Gender
+  +DateOnly? DateOfBirth
+  +string? Country
+  +string? Bio
+  +DateTime CreatedAt
+  +Student? Student
+  +Teacher? Teacher
+  +AcademyAdmin? AcademyAdmin
+  +SystemAdmin? SystemAdmin
+  +ICollection~RefreshToken~ RefreshTokens
+}
+class Student {
+  <<integrated>>
+  +long UserId
+  +User User
+  +AcademyMode? PreferredMode
+  +bool HideOnLeaderboards
+  +string Language
+  +string TimeZone
+}
+class Teacher {
+  <<integrated>>
+  +long UserId
+  +User User
+  +DateOnly? LastKhatmaDate
+  +ICollection~TeacherDiscipline~ Disciplines
+}
+class AcademyAdmin {
+  <<integrated_with_branch_extension>>
+  +long UserId
+  +User User
+  +long AcademyId
+  +Academy Academy
+  +DateTime? DeactivatedAt
+}
+class SystemAdmin {
+  <<integrated>>
+  +long UserId
+  +User User
+}
+class Academy {
+  <<integrated>>
+  +long Id
+  +string Name
+  +string Email
+  +string? Phone
+  +string? Country
+  +string? Description
+  +string? LogoUrl
+  +AcademyMode Mode
+  +AcademyType Type
+  +ApprovalStatus Status
+  +DateTime CreatedAt
+  +ICollection~AcademyAdmin~ Admins
+  +ICollection~AcademyDiscipline~ Disciplines
+  +long? OwnerUserId
+  +User? OwnerUser
+}
+class AcademyRequest {
+  <<integrated>>
+  +long Id
+  +long AcademyId
+  +long SubmittedBy
+  +DateTime SubmittedAt
+  +ApprovalStatus Status
+  +long? ReviewedBy
+  +DateTime? ReviewedAt
+  +string? RejectionReason
+  +Approve(long reviewerId, DateTime reviewedAt) void
+  +Reject(long reviewerId, DateTime reviewedAt, string reason) void
+}
+class TeacherApplication {
+  <<integrated_with_branch_extension>>
+  +long Id
+  +long ApplicantUserId
+  +User ApplicantUser
+  +string Biography
+  +string TeachingDisciplines
+  +string Qualifications
+  +int? YearsOfExperience
+  +ICollection~TeacherApplicationAttachment~ Attachments
+  +TeacherApplicationStatus Status
+  +DateTime SubmittedAt
+  +DateTime? ReviewedAt
+  +long? ReviewedByUserId
+  +User? ReviewedByUser
+  +string? RejectionReason
+}
+class TeacherApplicationAttachment {
+  <<integrated>>
+  +long Id
+  +long TeacherApplicationId
+  +TeacherApplication TeacherApplication
+  +string FileName
+  +string StorageKey
+  +string ContentType
+  +long FileSizeBytes
+  +DateTime UploadedAt
+}
+class RefreshToken {
+  <<integrated>>
+  +long Id
+  +long UserId
+  +User User
+  +string TokenHash
+  +string? DeviceName
+  +DateTime CreatedAt
+  +DateTime ExpiresAt
+  +DateTime? RevokedAt
+  +long? ReplacedById
+  +RefreshToken? ReplacedBy
+  +bool IsActive
+  +Revoke() void
+}
+class TeacherDiscipline {
+  <<integrated>>
+  +long TeacherUserId
+  +Teacher Teacher
+  +Discipline Discipline
+}
+class AcademyDiscipline {
+  <<integrated>>
+  +long AcademyId
+  +Academy Academy
+  +Discipline Discipline
+}
+class IdentityRoleLong {
+  <<external>>
+}
+class Gender {
+  <<integrated_enum>>
+  Male
+  Female
+}
+class Discipline {
+  <<integrated_enum>>
+  Hifz
+  Tajweed
+  Tafsir
+  Fiqh
+  Hadith
+  Seerah
+}
+class AcademyMode {
+  <<integrated_enum>>
+  Online
+  Offline
+  Hybrid
+}
+class AcademyType {
+  <<integrated_enum>>
+  Academy
+  Individual
+}
+class ApprovalStatus {
+  <<integrated_enum>>
+  Pending
+  Approved
+  Rejected
+}
+class TeacherApplicationStatus {
+  <<integrated_enum>>
+  Draft
+  Pending
+  Approved
+  Rejected
+}
+class Course {
+  <<course_branch>>
+  +Guid Id
+  +long? AcademyId
+  +long TeacherId
+  +CourseDetails Details
+  +CourseLevel? TargetLevel
+  +ICollection~CourseTag~ Tags
+  +DateTimeOffset? ArchivedAt
+  +Guid Revision
+  +List~CourseSession~ Sessions
+}
+class CourseDetails {
+  <<course_branch>>
+  +string Title
+  +string Description
+  +DateOnly StartDate
+  +DateOnly EndDate
+  +int Weekdays
+  +TimeOnly StartTime
+  +int Duration
+  +string TimeZone
+  +Discipline? Discipline
+  +int? Capacity
+  +CourseJoinMode JoinMode
+  +Copy() CourseDetails
+}
+class CourseSession {
+  <<course_branch>>
+  +Guid Id
+  +Guid CourseId
+  +DateOnly Date
+  +DateOnly EndDate
+  +TimeOnly StartTime
+  +TimeOnly EndTime
+  +DateTime StartsAtUtc
+  +DateTime EndsAtUtc
+}
+class CourseRequest {
+  <<course_branch>>
+  +Guid Id
+  +long AcademyId
+  +long TeacherId
+  +Teacher Teacher
+  +CourseDetails Details
+  +CourseLevel? TargetLevel
+  +ICollection~CourseRequestTag~ Tags
+  +ApprovalStatus Status
+  +string? ApprovalComment
+  +string? RejectionReason
+  +DateTimeOffset SubmittedAt
+  +long? ReviewedBy
+  +DateTimeOffset? ReviewedAt
+}
+class CourseEnrollment {
+  <<course_branch>>
+  +Guid CourseId
+  +long StudentId
+  +bool Active
+}
+class CourseMaterial {
+  <<course_branch>>
+  +Guid Id
+  +Guid CourseId
+  +long UploadedBy
+  +string Title
+  +string ContentType
+  +long Size
+  +Guid StorageKey
+  +DateTimeOffset CreatedAt
+}
+class CourseTag {
+  <<course_branch>>
+  +Guid CourseId
+  +Course Course
+  +long TagId
+  +InterestTag Tag
+}
+class CourseRequestTag {
+  <<course_branch>>
+  +Guid CourseRequestId
+  +CourseRequest CourseRequest
+  +long TagId
+  +InterestTag Tag
+}
+class InterestTag {
+  <<course_branch>>
+  +long Id
+  +string Name
+  +InterestTagKind Kind
+  +Discipline? Discipline
+  +bool IsActive
+  +ICollection~CourseTag~ Courses
+}
+class CourseJoinMode {
+  <<course_branch_enum>>
+  Open
+  Approval
+}
+class AcademyInvitation {
+  <<membership_branch>>
+  +long Id
+  +long AcademyId
+  +Academy Academy
+  +long InvitedByUserId
+  +string Email
+  +string NormalizedEmail
+  +string TokenHash
+  +AcademyInvitationStatus Status
+  +DateTime CreatedAt
+  +DateTime ExpiresAt
+  +IsPendingAt(DateTime utcNow) bool
+}
+class AcademyTeacherMembership {
+  <<membership_branch>>
+  +long AcademyId
+  +Academy Academy
+  +long TeacherUserId
+  +Teacher Teacher
+  +DateTime JoinedAt
+  +DateTime? DeactivatedAt
+}
+class AcademyInvitationStatus {
+  <<membership_branch_enum>>
+  Pending
+  Accepted
+  Declined
+  Cancelled
+  Expired
+}
+class StudentLearningPreferences {
+  <<preferences_branch>>
+  +long StudentUserId
+  +string? QuranReading
+  +string? HoursPerWeek
+  +DateTimeOffset UpdatedAt
+}
+class StudentTopicInterest {
+  <<preferences_branch>>
+  +long StudentUserId
+  +string TopicId
+  +int Position
+}
+class StudentLearningFormat {
+  <<preferences_branch>>
+  +long StudentUserId
+  +string Format
+}
+class StudentAvailabilitySlot {
+  <<preferences_branch>>
+  +long StudentUserId
+  +string Slot
+}
+class StudentOnboarding {
+  <<preferences_branch>>
+  +long StudentUserId
+  +StudentOnboardingStatus Status
+  +DateTimeOffset? CompletedAt
+  +DateTimeOffset? SkippedAt
+}
+class StudentOnboardingStatus {
+  <<preferences_branch_enum>>
+  Completed
+  Skipped
+}
+class RecitationAttempt {
+  <<tajweed_branch>>
+  +Guid Id
+  +long StudentUserId
+  +Student Student
+  +string SessionType
+  +Guid? AssessmentSessionId
+  +int Surah
+  +int AyahFrom
+  +int AyahTo
+  +string Speed
+  +string State
+  +bool NeedsEnqueue
+  +DateTime? ProcessingStartedAt
+  +string? ActiveHangfireJobId
+  +string? AudioStorageKey
+  +string? FeedbackJson
+  +DateTime CreatedAt
+}
+class AnalyzeRecitationAttemptJob {
+  <<tajweed_branch_worker>>
+  +RunAsync(Guid attemptId, CancellationToken cancellationToken) Task
+  +RunAsync(Guid attemptId, PerformContext? context, CancellationToken cancellationToken) Task
+  +RetryAsync(Guid attemptId, int retriesUsed, bool retriedServerError, CancellationToken cancellationToken) Task
+  +RetryAsync(Guid attemptId, int retriesUsed, bool retriedServerError, PerformContext? context, CancellationToken cancellationToken) Task
+  -RetryOrFailAsync(RecitationAttempt attempt, int retriesUsed, bool retriedServerError, bool canRetry, string reason, CancellationToken cancellationToken) Task
+  +RecoverUnconfirmedEnqueuesAsync(CancellationToken cancellationToken) Task
+  -RecoverStaleProcessingAsync(CancellationToken cancellationToken) Task
+  +CleanupAudioAsync(CancellationToken cancellationToken) Task
+}
+class RecitationAudioStorage {
+  <<tajweed_branch_infrastructure>>
+  ~SaveAsync(Guid attemptId, Stream audio, CancellationToken cancellationToken) Task~string~
+  ~OpenRead(Guid attemptId) Stream
+  ~Delete(Guid attemptId) void
+}
+class TajweedFastAPI {
+  <<implemented_external_service>>
+}
+class EnrollmentRequest {
+  <<proposed>>
+  +Guid Id
+  +string Status
+  +DateTime SubmittedAt
+  +Submit(Guid courseId, long studentId, DateTime submittedAt) EnrollmentRequest
+  +Approve(long teacherId, DateTime reviewedAt) void
+  +Reject(long teacherId, DateTime reviewedAt) void
+}
+class WaitlistEntry {
+  <<proposed>>
+  +Guid Id
+  +string Status
+  +DateTime? OfferExpiresAt
+  +Join(Guid courseId, long studentId) WaitlistEntry
+  +Offer(DateTime offeredAt, DateTime expiresAt) void
+  +Accept(long studentId, DateTime acceptedAt) void
+  +Expire(DateTime now) void
+}
+class Unit {
+  <<proposed>>
+  +Guid Id
+  +string Title
+  +int Position
+}
+class Lesson {
+  <<proposed>>
+  +Guid Id
+  +string Title
+  +int Position
+}
+class LessonProgress {
+  <<proposed>>
+  +bool Completed
+  +DateTime? CompletedAt
+}
+class SessionAttendance {
+  <<proposed>>
+  +string Status
+  +DateTime RecordedAt
+}
+class AttendanceCorrection {
+  <<proposed>>
+  +string Reason
+  +DateTime ChangedAt
+}
+class SessionRecording {
+  <<proposed>>
+  +string StorageKey
+  +string Status
+  +StartProcessing(Guid courseSessionId) SessionRecording
+  +Publish(string storageKey) void
+  +Fail(string reason) void
+}
+class Assignment {
+  <<proposed>>
+  +Guid Id
+  +string Title
+  +DateTime DueAt
+}
+class AssignmentSubmission {
+  <<proposed>>
+  +Guid Id
+  +string Status
+  +DateTime SubmittedAt
+  +Submit(Guid assignmentId, long studentId, DateTime submittedAt) AssignmentSubmission
+  +RecordGrade(long assessorUserId, decimal score, decimal maxScore) GradeEntry
+}
+class GradeEntry {
+  <<proposed>>
+  +Guid Id
+  +string Component
+  +decimal Score
+  +decimal MaxScore
+}
+class GradingPolicy {
+  <<proposed>>
+  +decimal PassingScore
+  +string RetakeRule
+}
+class TajweedRuleAssessment {
+  <<proposed>>
+  +int Score
+  +string? Comment
+}
+class TajweedRule {
+  <<proposed>>
+  +string Name
+  +string Description
+}
+class QuranAnnotation {
+  <<proposed>>
+  +int Surah
+  +int Ayah
+  +string RuleCode
+}
+class MemorizationProgress {
+  <<proposed>>
+  +int Surah
+  +int AyahFrom
+  +int AyahTo
+  +string Status
+}
+class Certificate {
+  <<proposed>>
+  +Guid Id
+  +DateTime IssuedAt
+  +string VerificationCode
+}
+class Badge {
+  <<proposed>>
+  +string Name
+  +string Criteria
+}
+class EarnedBadge {
+  <<proposed>>
+  +DateTime EarnedAt
+}
+class Quiz {
+  <<proposed>>
+  +Guid Id
+  +string Title
+  +string Status
+}
+class QuizQuestion {
+  <<proposed>>
+  +string Prompt
+  +decimal Points
+}
+class QuizAttempt {
+  <<proposed>>
+  +Guid Id
+  +string Status
+  +decimal Score
+  +Begin(Guid quizId, long studentId) QuizAttempt
+  +Submit(DateTime submittedAt) void
+  +ScoreAnswers(decimal score) void
+}
+class LiveQuiz {
+  <<proposed>>
+  +Guid Id
+  +string Status
+  +Launch(Guid quizId, Guid courseSessionId) LiveQuiz
+  +OpenQuestion(int questionIndex) void
+  +CloseQuestion() void
+  +Finish() void
+}
+class Competition {
+  <<proposed>>
+  +Guid Id
+  +string Title
+  +string Status
+  +DateTime StartsAt
+  +Create(string title, DateTime startsAt) Competition
+  +Publish(long actorUserId) void
+  +StartRounds(long actorUserId) void
+  +FinalizeStandings(long actorUserId) void
+}
+class CompetitionEntry {
+  <<proposed>>
+  +decimal Score
+  +int Rank
+}
+class ChatConversation {
+  <<proposed>>
+  +Guid Id
+  +DateTime CreatedAt
+  +Start(long studentId, DateTime createdAt) ChatConversation
+  +AddMessage(string role, string content, DateTime createdAt) ChatMessage
+}
+class ChatMessage {
+  <<proposed>>
+  +string Role
+  +string Content
+  +DateTime CreatedAt
+}
+class SourceCitation {
+  <<proposed>>
+  +string Reference
+  +string Passage
+}
+class KnowledgeSource {
+  <<proposed>>
+  +string Title
+  +string Author
+}
+class FlashcardDeck {
+  <<proposed>>
+  +Guid Id
+  +string Title
+}
+class Flashcard {
+  <<proposed>>
+  +string Front
+  +string Back
+}
+class FlashcardReview {
+  <<proposed>>
+  +DateTime NextReviewAt
+  +int Rating
+}
+class FeedPost {
+  <<proposed>>
+  +Guid Id
+  +string Status
+  +string Audience
+  +string Content
+  +Submit(long authorUserId, string content, string audience) FeedPost
+  +PublishAuthorized(long authorUserId, string content, string audience) FeedPost
+  +Approve(long teacherUserId) void
+  +Reject(long teacherUserId) void
+  +Remove(long moderatorUserId) void
+}
+class FriendRequest {
+  <<proposed>>
+  +Guid Id
+  +string Status
+  +Send(long senderStudentId, long recipientStudentId) FriendRequest
+  +Accept(long recipientStudentId) void
+  +Decline(long recipientStudentId) void
+}
+class StudyPartnerRequest {
+  <<proposed>>
+  +Guid Id
+  +string Status
+  +Send(long senderStudentId, long recipientStudentId) StudyPartnerRequest
+  +Accept(long recipientStudentId) void
+  +Decline(long recipientStudentId) void
+}
+class StudyPartnerSession {
+  <<proposed>>
+  +DateTime StartsAt
+  +string Status
+}
+class DirectMessage {
+  <<proposed>>
+  +string Content
+  +DateTime SentAt
+}
+class ProfileVisibilitySetting {
+  <<proposed>>
+  +string Section
+  +string Visibility
+}
+class LibraryResource {
+  <<proposed>>
+  +string Title
+  +string ResourceUrl
+}
+class TeacherReview {
+  <<proposed>>
+  +int Rating
+  +string Comment
+}
+class AcademyReview {
+  <<proposed>>
+  +int Rating
+  +string Comment
+}
+class Subscription {
+  <<proposed>>
+  +Guid Id
+  +string Status
+  +DateTime DueAt
+  +ActivateAfterPayment(Guid paymentId) Subscription
+  +MarkPastDue(DateTime now) void
+  +RestoreAfterPayment(Guid paymentId) void
+  +Cancel(long actorUserId) void
+}
+class Payment {
+  <<proposed>>
+  +Guid Id
+  +decimal Amount
+  +string Status
+  +string GatewayReference
+  +BeginCheckout(decimal amount) Payment
+  +ApplyGatewaySuccess(string gatewayReference) void
+  +ApplyGatewayFailure(string gatewayReference) void
+  +ApplyGatewayRefund(string gatewayReference) void
+}
+class Notification {
+  <<proposed>>
+  +Guid Id
+  +string Message
+  +DateTime? ReadAt
+}
+class NotificationPreference {
+  <<proposed>>
+  +string Channel
+  +bool Enabled
+}
+class Recommendation {
+  <<proposed>>
+  +Guid Id
+  +string Reason
+  +DateTime GeneratedAt
+}
+class ContentReport {
+  <<proposed>>
+  +Guid Id
+  +string Reason
+  +string Status
+  +Submit(long reporterUserId, Guid? feedPostId, string reason) ContentReport
+  +Resolve(long reviewerUserId, string outcome) ModerationDecision
+  +Dismiss(long reviewerUserId, string outcome) ModerationDecision
+}
+class ModerationDecision {
+  <<proposed>>
+  +string Outcome
+  +DateTime ReviewedAt
+}
+class CourseLevel {
+  <<course_branch_enum>>
+  Beginner
+  Intermediate
+  Advanced
+}
+class InterestTagKind {
+  <<course_branch_enum>>
+  Interest
+  Goal
+  Topic
+}
+class TeacherApplicationVerifiedDiscipline {
+  <<course_branch>>
+  +long TeacherApplicationId
+  +TeacherApplication TeacherApplication
+  +Discipline Discipline
+}
+class AuthService {
+  <<integrated_with_branch_extension>>
+  +LoginAsync(LoginRequest request, CancellationToken ct) Task~AuthResult~
+  +GoogleLoginAsync(GoogleLoginRequest request, CancellationToken ct) Task~AuthResult~
+  +RefreshAsync(string rawRefreshToken, CancellationToken ct) Task~AuthResult~
+  +LogoutAsync(string rawRefreshToken, CancellationToken ct) Task
+  +LogoutAllAsync(long userId, CancellationToken ct) Task
+  -CreateSessionAsync(User user, string? deviceName, CancellationToken ct, RefreshToken? replaces) Task~AuthResult~
+  -LinkGoogleAsync(User user, GoogleUserInfo google) Task
+  -DropUnprovenPasswordAsync(User user) Task
+}
+class IAuthService {
+  <<integrated_interface>>
+  +LoginAsync(LoginRequest request, CancellationToken ct) Task~AuthResult~
+  +RefreshAsync(string rawRefreshToken, CancellationToken ct) Task~AuthResult~
+  +GoogleLoginAsync(GoogleLoginRequest request, CancellationToken ct) Task~AuthResult~
+  +LogoutAsync(string rawRefreshToken, CancellationToken ct) Task
+  +LogoutAllAsync(long userId, CancellationToken ct) Task
+}
+class LoginRequest {
+  <<integrated_contract>>
+  +string Email
+  +string Password
+  +string? DeviceName
+}
+class GoogleLoginRequest {
+  <<integrated_with_branch_extension>>
+  +string IdToken
+  +string? DeviceName
+  +DateOnly? DateOfBirth
+  +string? Gender
+}
+class AgeRules {
+  <<account_rules_branch>>
+  +int MinimumAge$
+  +Check(DateOnly? dateOfBirth, DateOnly today) FieldError?$
+}
+class Retriever {
+  <<chatbot_new_search_branch>>
+  +direct(question)
+  +keyword(question, limit=CANDIDATES)
+  +build_keyword_table()
+  +keyword_stemmed(question, limit=CANDIDATES)
+  +dense(question, limit=CANDIDATES)
+  +candidates(question, surahs)
+  +rerank(question, candidate_ids, k, show_surah=False)
+  +passage_text(chunk_id)
+  +search(question, k)
+  +load(chunk_id, score)
+  +retrieve(question, k=5)
+}
+class Qwen3Reranker {
+  <<chatbot_new_search_branch>>
+  +predict(pairs)
+}
+class TajweedServiceClient {
+  <<tajweed_branch_generated_client>>
+  +Health_v1_health_getAsync() System.Threading.Tasks.Task~HealthResponse~
+  +Health_v1_health_getAsync(System.Threading.CancellationToken cancellationToken) System.Threading.Tasks.Task~HealthResponse~
+  +Analyze_v1_analyze_postAsync(string? x_service_key, FileParameter audio, string? request) System.Threading.Tasks.Task~AnalyzeResponse~
+  +Analyze_v1_analyze_postAsync(string? x_service_key, FileParameter audio, string? request, System.Threading.CancellationToken cancellationToken) System.Threading.Tasks.Task~AnalyzeResponse~
+}
+class AcademyAccessService {
+  <<feature_branch_service>>
+  +IsOwnerAsync(long academyId, long userId, CancellationToken cancellationToken) Task~bool~
+  +IsAdminOfApprovedAcademyAsync(long academyId, long userId, CancellationToken cancellationToken) Task~bool~
+  +TransferOwnershipAsync(long academyId, long callerUserId, long newOwnerUserId, CancellationToken cancellationToken) Task~TransferAcademyOwnershipResult~
+}
+class AcademyEmailService {
+  <<integrated_service>>
+  +SendRegistrationReceivedAsync(string recipient, string academyName, CancellationToken cancellationToken) Task
+  +SendDecisionAsync(string recipient, string academyName, bool approved, string? rejectionReason, CancellationToken cancellationToken) Task
+}
+class AcademyInvitationService {
+  <<feature_branch_service>>
+  +SendAsync(long academyId, long callerUserId, SendAcademyInvitationRequest request, CancellationToken cancellationToken) Task~SendAcademyInvitationResult~
+  +AcceptAsync(long callerUserId, string token, CancellationToken cancellationToken) Task~bool~
+  +DeclineAsync(long callerUserId, string token, CancellationToken cancellationToken) Task~bool~
+  +ResendAsync(long academyId, long invitationId, long callerUserId, CancellationToken cancellationToken) Task~ManageAcademyInvitationStatus~
+  +CancelAsync(long academyId, long invitationId, long callerUserId, CancellationToken cancellationToken) Task~ManageAcademyInvitationStatus~
+  +ListPendingAsync(long academyId, long callerUserId, CancellationToken cancellationToken) Task~IReadOnlyList~PendingAcademyInvitation~?~
+}
+class AcademyMemberService {
+  <<feature_branch_service>>
+  +ListAsync(long academyId, long callerUserId, string? search, AcademyMemberRole? role, bool? isActive, int page, int pageSize, CancellationToken cancellationToken) Task~AcademyMemberPage?~
+  +DeactivateAsync(long academyId, long callerUserId, long memberUserId, AcademyMemberRole role, CancellationToken cancellationToken) Task~AcademyMemberChangeStatus~
+  +GrantAdminAsync(long academyId, long callerUserId, string email, CancellationToken cancellationToken) Task~AcademyMemberChangeStatus~
+}
+class AcademyProfileEndpoints {
+  <<feature_branch_endpoint_module>>
+  ~GetPublicAsync(long id, HttpContext http, IAcademyProfileService service, CancellationToken cancellationToken) Task~IResult~$
+  ~GetMemberAsync(long id, ClaimsPrincipal principal, HttpContext http, IAcademyProfileService service, CancellationToken cancellationToken) Task~IResult~$
+  ~UpdateAsync(long id, UpdateAcademyProfileRequest input, ClaimsPrincipal principal, HttpContext http, IAcademyProfileService service, CancellationToken cancellationToken) Task~IResult~$
+  ~GetOwnAsync(ClaimsPrincipal principal, HttpContext http, IAcademyProfileService service, CancellationToken cancellationToken) Task~IResult~$
+}
+class AcademyProfileService {
+  <<integrated_with_branch_extension_service>>
+  +GetPublicAsync(long academyId, CancellationToken cancellationToken) Task~AcademyProfileResult~AcademyPublicProfileDto~~
+  +GetForMemberAsync(long academyId, long userId, CancellationToken cancellationToken) Task~AcademyProfileResult~AcademyMemberProfileDto~~
+  +UpdateAsync(long academyId, long userId, UpdateAcademyProfileRequest request, CancellationToken cancellationToken) Task~AcademyProfileResult~AcademyMemberProfileDto~~
+  +GetForAdminAsync(long userId, CancellationToken cancellationToken) Task~AcademyProfileResult~AcademyMemberProfileDto~~
+}
+class AcademyRequestEndpoints {
+  <<integrated_endpoint_module>>
+  ~RegisterAsync(CreateAcademyRequest input, IAcademyRequestService service, CancellationToken cancellationToken) Task~IResult~$
+  ~ListAsync(string? status, string? search, IAcademyRequestService service, CancellationToken cancellationToken) Task~IResult~$
+  ~GetAsync(long id, IAcademyRequestService service, CancellationToken cancellationToken) Task~IResult~$
+  ~ApproveAsync(long id, ClaimsPrincipal principal, IAcademyRequestService service, CancellationToken cancellationToken) Task~IResult~$
+  ~RejectAsync(long id, RejectAcademyRequest input, ClaimsPrincipal principal, IAcademyRequestService service, CancellationToken cancellationToken) Task~IResult~$
+}
+class AcademyRequestService {
+  <<integrated_service>>
+  +RegisterAsync(CreateAcademyRequest input, CancellationToken cancellationToken) Task~AcademyRequestResult~AcademyRequestSubmission~~
+  +ListAsync(string? status, string? search, CancellationToken cancellationToken) Task~AcademyRequestResult~IReadOnlyList~AcademyRequestSummary~~~
+  +GetAsync(long id, CancellationToken cancellationToken) Task~AcademyRequestResult~AcademyRequestDetails~~
+  +ApproveAsync(long id, long systemAdminId, CancellationToken cancellationToken) Task~AcademyRequestResult~AcademyRequestDetails~~
+  +RejectAsync(long id, long systemAdminId, RejectAcademyRequest input, CancellationToken cancellationToken) Task~AcademyRequestResult~AcademyRequestDetails~~
+}
+class AcademyScopeQueries {
+  <<feature_branch_service>>
+  ~ForActiveAdmin(this IQueryable~Academy~ academies, long academyId, long userId) IQueryable~Academy~$
+  ~ForApprovedAcademyAdmin(this IQueryable~Academy~ academies, long academyId, long userId) IQueryable~Academy~$
+}
+class AccountEndpoints {
+  <<integrated_endpoint_module>>
+  -AddStudentRoleAsync(AddStudentRoleRequest request, AddStudentRoleHandler handler, ClaimsPrincipal caller, HttpContext http, CancellationToken ct) Task~IResult~$
+}
+class AccountGateway {
+  <<integrated_with_branch_extension_service>>
+  +CreateStudentAsync(NewStudent student, string password, CancellationToken ct) Task~CreateStudentOutcome~
+  +IssueEmailConfirmationTokenAsync(long userId, bool invalidatePrevious, CancellationToken ct) Task~string~
+  +ConfirmEmailAsync(long userId, string token, CancellationToken ct) Task~ConfirmEmailOutcome~
+  +FindByEmailAsync(string email, CancellationToken ct) Task~AccountSummary?~
+  +FindByIdAsync(long userId, CancellationToken ct) Task~AccountSummary?~
+  +GrantStudentRoleAsync(long userId, Gender? genderIfMissing, CancellationToken ct) Task~GrantStudentRoleOutcome~
+  -DeleteUnverifiedStudentsAsync(NewStudent student, CancellationToken ct) Task~int~
+  +FindByEmailOrUserNameAsync(string login, CancellationToken ct) Task~AccountSummary?~
+}
+class AddStudentRoleHandler {
+  <<integrated_handler>>
+  +HandleAsync(long userId, AddStudentRoleRequest request, CancellationToken ct) Task~AddStudentRoleStatus~
+}
+class AssessmentWorkflow {
+  <<proposed_application_service>>
+  +RecordTajweedAssessment(Guid courseSessionId, long studentId, string ruleName, int score, string? comment) TajweedRuleAssessment
+  +IssueCertificate(Guid courseId, long studentId, long teacherUserId) Certificate
+  +AwardBadge(long studentId, string badgeName) EarnedBadge
+}
+class CatalogueEndpoints {
+  <<feature_branch_endpoint_module>>
+  -SearchCourses(HttpContext http, HalaqaDbContext db, string? q, string? discipline, string? level, long[]? tagIds, string? providerType, string? price, string? schedule, int page, int pageSize, CancellationToken ct) Task~IResult~$
+}
+class ConsoleEmailSender {
+  <<integrated_service>>
+  +SendAsync(EmailMessage message, CancellationToken cancellationToken) Task
+}
+class CourseEndpoints {
+  <<feature_branch_endpoint_module>>
+  -List(ClaimsPrincipal principal, HalaqaDbContext db, CancellationToken ct) Task~IResult~$
+  -Get(Guid id, ClaimsPrincipal principal, HalaqaDbContext db, CancellationToken ct) Task~IResult~$
+  -Teachers(ClaimsPrincipal principal, HalaqaDbContext db, CancellationToken ct) Task~IResult~$
+  -Create(CourseInput input, ClaimsPrincipal principal, HalaqaDbContext db, CancellationToken ct) Task~IResult~$
+  -Update(Guid id, CourseInput input, ClaimsPrincipal principal, HalaqaDbContext db, TimeProvider clock, CancellationToken ct) Task~IResult~$
+  -GetVerifiedDisciplines(ClaimsPrincipal principal, HalaqaDbContext db, CancellationToken ct) Task~IResult~$
+  -PublishIndependent(CourseInput input, ClaimsPrincipal principal, HalaqaDbContext db, CancellationToken ct) Task~IResult~$
+  -UpdateIndependent(Guid id, CourseInput input, ClaimsPrincipal principal, HalaqaDbContext db, TimeProvider clock, CancellationToken ct) Task~IResult~$
+  -SaveCourseUpdate(Course course, long teacherId, CourseDetails details, HalaqaDbContext db, TimeProvider clock, CancellationToken ct) Task~IResult~$
+  -Archive(Guid id, ClaimsPrincipal principal, HalaqaDbContext db, TimeProvider clock, CancellationToken ct) Task~IResult~$
+  -ListRequests(ClaimsPrincipal principal, HalaqaDbContext db, CancellationToken ct) Task~IResult~$
+  -Request(CourseRequestInput input, ClaimsPrincipal principal, HalaqaDbContext db, TimeProvider clock, CancellationToken ct) Task~IResult~$
+  -UpdateMetadata(Guid id, CourseMetadataInput input, ClaimsPrincipal principal, HalaqaDbContext db, CancellationToken ct) Task~IResult~$
+  -Review(Guid id, CourseDecision decision, ClaimsPrincipal principal, HalaqaDbContext db, TimeProvider clock, IEmailSender emailSender, ILoggerFactory loggerFactory, CancellationToken ct) Task~IResult~$
+}
+class CourseEnrollmentWorkflow {
+  <<proposed_application_service>>
+  +JoinFreeCourse(Guid courseId, long studentId) CourseEnrollment
+  +ActivateApprovedRequest(Guid enrollmentRequestId) CourseEnrollment
+  +ActivateAfterCheckout(Guid paymentId) CourseEnrollment
+  +EndEnrollment(Guid courseId, long studentId, long actorUserId) void
+}
+class CourseMaterialEndpoints {
+  <<feature_branch_endpoint_module>>
+  -List(Guid courseId, ClaimsPrincipal actor, HalaqaDbContext db, CancellationToken ct) Task~IResult~$
+  -Download(Guid courseId, Guid id, ClaimsPrincipal actor, HalaqaDbContext db, IFileStorage storage, CancellationToken ct) Task~IResult~$
+  -Add(Guid courseId, HttpRequest request, HalaqaDbContext db, IFileStorage storage, IConfiguration configuration, TimeProvider clock, CancellationToken ct) Task~IResult~$
+  -Replace(Guid courseId, Guid id, HttpRequest request, HalaqaDbContext db, IFileStorage storage, IConfiguration configuration, TimeProvider clock, CancellationToken ct) Task~IResult~$
+  -Remove(Guid courseId, Guid id, ClaimsPrincipal actor, HalaqaDbContext db, IFileStorage storage, CancellationToken ct) Task~IResult~$
+}
+class CourseOperationsWorkflow {
+  <<proposed_application_service>>
+  +ScheduleCourse(Guid courseId, long actorUserId) void
+  +StartCourse(Guid courseId, long actorUserId) void
+  +CompleteCourse(Guid courseId, long actorUserId) void
+  +CancelCourse(Guid courseId, long actorUserId) void
+  +ScheduleSession(Guid courseSessionId, long actorUserId) void
+  +StartSession(Guid courseSessionId, long teacherUserId) void
+  +EndSession(Guid courseSessionId, long teacherUserId) void
+  +CancelSession(Guid courseSessionId, long actorUserId) void
+}
+class CourseSchedule {
+  <<feature_branch_service>>
+  +Parse(CourseInput input) CourseDetails$
+  +Generate(CourseDetails details) List~CourseSession~$
+}
+class GoogleTokenValidator {
+  <<integrated_service>>
+  +ValidateAsync(string idToken, CancellationToken ct) Task~GoogleUserInfo?~
+}
+class IAcademyAccessService {
+  <<feature_branch_interface>>
+  +IsOwnerAsync(long academyId, long userId, CancellationToken cancellationToken) Task~bool~
+  +IsAdminOfApprovedAcademyAsync(long academyId, long userId, CancellationToken cancellationToken) Task~bool~
+  +TransferOwnershipAsync(long academyId, long callerUserId, long newOwnerUserId, CancellationToken cancellationToken) Task~TransferAcademyOwnershipResult~
+}
+class IAcademyEmailService {
+  <<integrated_interface>>
+  +SendRegistrationReceivedAsync(string recipient, string academyName, CancellationToken cancellationToken) Task
+  +SendDecisionAsync(string recipient, string academyName, bool approved, string? rejectionReason, CancellationToken cancellationToken) Task
+}
+class IAcademyInvitationService {
+  <<feature_branch_interface>>
+  +SendAsync(long academyId, long callerUserId, SendAcademyInvitationRequest request, CancellationToken cancellationToken) Task~SendAcademyInvitationResult~
+  +AcceptAsync(long callerUserId, string token, CancellationToken cancellationToken) Task~bool~
+  +DeclineAsync(long callerUserId, string token, CancellationToken cancellationToken) Task~bool~
+  +ResendAsync(long academyId, long invitationId, long callerUserId, CancellationToken cancellationToken) Task~ManageAcademyInvitationStatus~
+  +CancelAsync(long academyId, long invitationId, long callerUserId, CancellationToken cancellationToken) Task~ManageAcademyInvitationStatus~
+  +ListPendingAsync(long academyId, long callerUserId, CancellationToken cancellationToken) Task~IReadOnlyList~PendingAcademyInvitation~?~
+}
+class IAcademyMemberService {
+  <<feature_branch_interface>>
+  +ListAsync(long academyId, long callerUserId, string? search, AcademyMemberRole? role, bool? isActive, int page, int pageSize, CancellationToken cancellationToken) Task~AcademyMemberPage?~
+  +DeactivateAsync(long academyId, long callerUserId, long memberUserId, AcademyMemberRole role, CancellationToken cancellationToken) Task~AcademyMemberChangeStatus~
+  +GrantAdminAsync(long academyId, long callerUserId, string email, CancellationToken cancellationToken) Task~AcademyMemberChangeStatus~
+}
+class IAcademyProfileService {
+  <<integrated_with_branch_extension_interface>>
+  +GetPublicAsync(long academyId, CancellationToken cancellationToken) Task~AcademyProfileResult~AcademyPublicProfileDto~~
+  +GetForMemberAsync(long academyId, long userId, CancellationToken cancellationToken) Task~AcademyProfileResult~AcademyMemberProfileDto~~
+  +UpdateAsync(long academyId, long userId, UpdateAcademyProfileRequest request, CancellationToken cancellationToken) Task~AcademyProfileResult~AcademyMemberProfileDto~~
+  +GetForAdminAsync(long userId, CancellationToken cancellationToken) Task~AcademyProfileResult~AcademyMemberProfileDto~~
+}
+class IAcademyRequestService {
+  <<integrated_interface>>
+  +RegisterAsync(CreateAcademyRequest input, CancellationToken cancellationToken) Task~AcademyRequestResult~AcademyRequestSubmission~~
+  +ListAsync(string? status, string? search, CancellationToken cancellationToken) Task~AcademyRequestResult~IReadOnlyList~AcademyRequestSummary~~~
+  +GetAsync(long id, CancellationToken cancellationToken) Task~AcademyRequestResult~AcademyRequestDetails~~
+  +ApproveAsync(long id, long systemAdminId, CancellationToken cancellationToken) Task~AcademyRequestResult~AcademyRequestDetails~~
+  +RejectAsync(long id, long systemAdminId, RejectAcademyRequest input, CancellationToken cancellationToken) Task~AcademyRequestResult~AcademyRequestDetails~~
+}
+class IAccountGateway {
+  <<integrated_with_branch_extension_interface>>
+  +CreateStudentAsync(NewStudent student, string password, CancellationToken ct) Task~CreateStudentOutcome~
+  +IssueEmailConfirmationTokenAsync(long userId, bool invalidatePrevious, CancellationToken ct) Task~string~
+  +ConfirmEmailAsync(long userId, string token, CancellationToken ct) Task~ConfirmEmailOutcome~
+  +FindByEmailAsync(string email, CancellationToken ct) Task~AccountSummary?~
+  +FindByIdAsync(long userId, CancellationToken ct) Task~AccountSummary?~
+  +GrantStudentRoleAsync(long userId, Gender? genderIfMissing, CancellationToken ct) Task~GrantStudentRoleOutcome~
+  +FindByEmailOrUserNameAsync(string login, CancellationToken ct) Task~AccountSummary?~
+}
+class IEmailSender {
+  <<integrated_interface>>
+  +SendAsync(EmailMessage message, CancellationToken cancellationToken) Task
+}
+class IFileStorage {
+  <<feature_branch_interface>>
+  +SaveAsync(Guid key, Stream content, CancellationToken cancellationToken) Task
+  +Open(Guid key) Stream?
+  +Delete(Guid key) void
+}
+class IGoogleTokenValidator {
+  <<integrated_interface>>
+  +ValidateAsync(string idToken, CancellationToken ct) Task~GoogleUserInfo?~
+}
+class IPasswordResetService {
+  <<integrated_interface>>
+  +ForgotPasswordAsync(string email, CancellationToken ct) Task
+  +ResetPasswordAsync(ResetPasswordRequest request, CancellationToken ct) Task~PasswordResetResult~
+}
+class IStudentPreferencesService {
+  <<feature_branch_interface>>
+  +GetPreferencesAsync(long studentUserId, CancellationToken ct) Task~StudentPreferencesResult~StudentPreferencesDto~~
+  +SavePreferencesAsync(long studentUserId, SavePreferencesRequest request, CancellationToken ct) Task~StudentPreferencesResult~StudentPreferencesDto~~
+  +GetOnboardingAsync(long studentUserId, CancellationToken ct) Task~StudentPreferencesResult~OnboardingDto~~
+  +SkipOnboardingAsync(long studentUserId, CancellationToken ct) Task~StudentPreferencesResult~OnboardingDto~~
+}
+class IStudentProfileService {
+  <<integrated_interface>>
+  +GetAsync(long studentUserId, CancellationToken cancellationToken) Task~StudentProfileResult~StudentProfileDto~~
+  +UpdateAsync(long studentUserId, UpdateStudentProfileRequest request, CancellationToken cancellationToken) Task~StudentProfileResult~StudentProfileDto~~
+}
+class ITeacherApplicationAttachmentService {
+  <<integrated_interface>>
+  +UploadAsync(long applicationId, long applicantUserId, Stream fileStream, string fileName, string contentType, long fileSize, CancellationToken cancellationToken) Task~TeacherApplicationAttachmentDto~
+  +DownloadAsync(long applicationId, long attachmentId, long requesterUserId, bool isSystemAdmin, CancellationToken cancellationToken) Task~TeacherApplicationAttachmentDownload?~
+}
+class ITeacherApplicationService {
+  <<integrated_with_branch_extension_interface>>
+  +CreateDraftAsync(long applicantUserId, SubmitTeacherApplicationRequest request, CancellationToken cancellationToken) Task~TeacherApplicationDto~
+  +UpdateDraftAsync(long applicationId, long applicantUserId, SubmitTeacherApplicationRequest request, CancellationToken cancellationToken) Task~TeacherApplicationDto~
+  +SubmitDraftAsync(long applicationId, long applicantUserId, CancellationToken cancellationToken) Task~TeacherApplicationDto~
+  +GetLatestAsync(long applicantUserId, CancellationToken cancellationToken) Task~TeacherApplicationDto?~
+  +GetPendingAsync(CancellationToken cancellationToken) Task~List~TeacherApplicationDto~~
+  +GetByIdAsync(long applicationId, CancellationToken cancellationToken) Task~TeacherApplicationDto?~
+  +ApproveAsync(long applicationId, long reviewerUserId, CancellationToken cancellationToken) Task~TeacherApplicationDto~
+  +RejectAsync(long applicationId, long reviewerUserId, string reason, CancellationToken cancellationToken) Task~TeacherApplicationDto~
+  +GetAwaitingDisciplineVerificationAsync(CancellationToken cancellationToken) Task~List~TeacherApplicationDto~~
+  +ApproveAsync(long applicationId, long reviewerUserId, VerifyTeacherDisciplinesRequest? request, CancellationToken cancellationToken) Task~TeacherApplicationDto~
+  +VerifyLegacyDisciplinesAsync(long applicationId, VerifyTeacherDisciplinesRequest? request, CancellationToken cancellationToken) Task~TeacherApplicationDto~
+}
+class ITeacherProfileService {
+  <<integrated_with_branch_extension_interface>>
+  +GetAsync(long teacherUserId, CancellationToken cancellationToken) Task~TeacherProfileResult~TeacherProfileDto~~
+  +UpdateAsync(long teacherUserId, UpdateTeacherProfileRequest request, CancellationToken cancellationToken) Task~TeacherProfileResult~TeacherProfileDto~~
+  +GetOwnAsync(long teacherUserId, CancellationToken cancellationToken) Task~TeacherProfileResult~TeacherOwnProfileDto~~
+  +UpdateAsync(long teacherUserId, UpdateTeacherProfileRequest request, CancellationToken cancellationToken) Task~TeacherProfileResult~TeacherOwnProfileDto~~
+}
+class JwtTokenGenerator {
+  <<integrated_service>>
+  +Create(User user, IEnumerable~string~ roles) (string Token, DateTime ExpiresAt)
+}
+class LearnerEngagementWorkflow {
+  <<proposed_application_service>>
+  +ScheduleStudyPartnerSession(Guid requestId, DateTime startsAt) StudyPartnerSession
+  +SendMessage(long senderUserId, long recipientUserId, string content) DirectMessage
+  +SetProfileVisibility(long userId, string section, string visibility) ProfileVisibilitySetting
+  +SubmitTeacherReview(long studentId, long teacherId, int rating, string comment) TeacherReview
+  +SubmitAcademyReview(long studentId, long academyId, int rating, string comment) AcademyReview
+  +MarkNotificationRead(Guid notificationId, long userId, DateTime readAt) void
+  +SetNotificationPreference(long userId, string channel, bool enabled) NotificationPreference
+  +RecommendCourses(long studentId) IReadOnlyList~Recommendation~
+}
+class LearningContentWorkflow {
+  <<proposed_application_service>>
+  +AddUnit(Guid courseId, string title, int position) Unit
+  +AddLesson(Guid unitId, string title, int position) Lesson
+  +LinkResource(Guid lessonId, string resourceUrl) void
+  +CreateAssignment(Guid courseId, string title, DateTime dueAt) Assignment
+  +CreateQuiz(Guid courseId, string title) Quiz
+  +AddQuestion(Guid quizId, string prompt, decimal points) QuizQuestion
+  +SetGradingPolicy(Guid courseId, decimal passingScore, string retakeRule) GradingPolicy
+  +ReviewFlashcard(Guid deckId, int cardPosition, long studentId, int rating) FlashcardReview
+}
+class LearningProgressWorkflow {
+  <<proposed_application_service>>
+  +CompleteLesson(Guid lessonId, long studentId, DateTime completedAt) LessonProgress
+  +RecordAttendance(Guid courseSessionId, long studentId, string status) SessionAttendance
+  +CorrectAttendance(Guid courseSessionId, long studentId, string status, string reason) AttendanceCorrection
+  +RecordMemorization(long studentId, int surah, int ayahFrom, int ayahTo, string status) MemorizationProgress
+}
+class LocalCourseFileStorage {
+  <<feature_branch_service>>
+  +SaveAsync(Guid key, Stream content, CancellationToken cancellationToken) Task
+  +Open(Guid key) Stream?
+  +Delete(Guid key) void
+}
+class PasswordResetService {
+  <<integrated_service>>
+  +ForgotPasswordAsync(string email, CancellationToken ct) Task
+  +ResetPasswordAsync(ResetPasswordRequest request, CancellationToken ct) Task~PasswordResetResult~
+}
+class PhoneNumberRules {
+  <<feature_branch_service>>
+  +TryNormalize(string? value, out string? stored) bool$
+}
+class RecitationUploadValidation {
+  <<feature_branch_service>>
+  ~IsAudioTooLarge(RecitationUploadForm form) bool$
+  ~Validate(RecitationUploadForm form) Dictionary~string, FieldError[]~$
+}
+class RegisterStudentHandler {
+  <<integrated_handler>>
+  +HandleAsync(RegisterStudentRequest request, CancellationToken ct) Task~RegisterStudentResult~
+}
+class RegisterStudentValidator {
+  <<integrated_service>>
+  +Validate(RegisterStudentRequest request, DateOnly today) Dictionary~string, FieldError[]~$
+}
+class RegistrationEndpoints {
+  <<integrated_endpoint_module>>
+  -RegisterAsync(RegisterStudentRequest request, RegisterStudentHandler handler, HttpContext http, CancellationToken ct) Task~IResult~$
+  -VerifyEmailAsync(VerifyEmailRequest request, VerifyEmailHandler handler, HttpContext http, CancellationToken ct) Task~IResult~$
+  -ResendAsync(ResendVerificationRequest request, ResendVerificationHandler handler, HttpContext http, CancellationToken ct) Task~IResult~$
+}
+class ResendVerificationHandler {
+  <<integrated_handler>>
+  +HandleAsync(ResendVerificationRequest request, CancellationToken ct) Task~ResendStatus~
+}
+class SmtpEmailSender {
+  <<integrated_service>>
+  +SendAsync(EmailMessage message, CancellationToken cancellationToken) Task
+}
+class StudentPreferencesService {
+  <<feature_branch_service>>
+  +GetPreferencesAsync(long studentUserId, CancellationToken ct) Task~StudentPreferencesResult~StudentPreferencesDto~~
+  +SavePreferencesAsync(long studentUserId, SavePreferencesRequest request, CancellationToken ct) Task~StudentPreferencesResult~StudentPreferencesDto~~
+  +GetOnboardingAsync(long studentUserId, CancellationToken ct) Task~StudentPreferencesResult~OnboardingDto~~
+  +SkipOnboardingAsync(long studentUserId, CancellationToken ct) Task~StudentPreferencesResult~OnboardingDto~~
+}
+class StudentProfileService {
+  <<integrated_service>>
+  +GetAsync(long studentUserId, CancellationToken cancellationToken) Task~StudentProfileResult~StudentProfileDto~~
+  +UpdateAsync(long studentUserId, UpdateStudentProfileRequest request, CancellationToken cancellationToken) Task~StudentProfileResult~StudentProfileDto~~
+}
+class TajweedAttemptEndpoints {
+  <<feature_branch_endpoint_module>>
+  -UploadAsync([FromForm] RecitationUploadForm form, ClaimsPrincipal user, HttpContext http, HalaqaDbContext db, RecitationAudioStorage audioStorage, IBackgroundJobClient jobs, ILoggerFactory loggerFactory, CancellationToken cancellationToken) Task~IResult~$
+  -GetAsync(Guid id, ClaimsPrincipal user, HttpContext http, HalaqaDbContext db, CancellationToken cancellationToken) Task~IResult~$
+  -GetAssessmentSessionAsync(Guid sessionId, ClaimsPrincipal user, HttpContext http, HalaqaDbContext db, CancellationToken cancellationToken) Task~IResult~$
+  -GetHistoryAsync(int? page, ClaimsPrincipal user, HttpContext http, HalaqaDbContext db, CancellationToken cancellationToken) Task~IResult~$
+  -GetProgressAsync(ClaimsPrincipal user, HttpContext http, HalaqaDbContext db, CancellationToken cancellationToken) Task~IResult~$
+}
+class TeacherApplicationAttachmentService {
+  <<integrated_service>>
+  +UploadAsync(long applicationId, long applicantUserId, Stream fileStream, string fileName, string contentType, long fileSize, CancellationToken cancellationToken) Task~TeacherApplicationAttachmentDto~
+  +DownloadAsync(long applicationId, long attachmentId, long requesterUserId, bool isSystemAdmin, CancellationToken cancellationToken) Task~TeacherApplicationAttachmentDownload?~
+}
+class TeacherApplicationService {
+  <<integrated_with_branch_extension_service>>
+  +CreateDraftAsync(long applicantUserId, SubmitTeacherApplicationRequest request, CancellationToken cancellationToken) Task~TeacherApplicationDto~
+  +UpdateDraftAsync(long applicationId, long applicantUserId, SubmitTeacherApplicationRequest request, CancellationToken cancellationToken) Task~TeacherApplicationDto~
+  +SubmitDraftAsync(long applicationId, long applicantUserId, CancellationToken cancellationToken) Task~TeacherApplicationDto~
+  +GetLatestAsync(long applicantUserId, CancellationToken cancellationToken) Task~TeacherApplicationDto?~
+  +GetPendingAsync(CancellationToken cancellationToken) Task~List~TeacherApplicationDto~~
+  +GetByIdAsync(long applicationId, CancellationToken cancellationToken) Task~TeacherApplicationDto?~
+  +ApproveAsync(long applicationId, long reviewerUserId, CancellationToken cancellationToken) Task~TeacherApplicationDto~
+  +RejectAsync(long applicationId, long reviewerUserId, string reason, CancellationToken cancellationToken) Task~TeacherApplicationDto~
+  +GetAwaitingDisciplineVerificationAsync(CancellationToken cancellationToken) Task~List~TeacherApplicationDto~~
+  +ApproveAsync(long applicationId, long reviewerUserId, VerifyTeacherDisciplinesRequest? request, CancellationToken cancellationToken) Task~TeacherApplicationDto~
+  +VerifyLegacyDisciplinesAsync(long applicationId, VerifyTeacherDisciplinesRequest? request, CancellationToken cancellationToken) Task~TeacherApplicationDto~
+}
+class TeacherProfileService {
+  <<integrated_with_branch_extension_service>>
+  +GetAsync(long teacherUserId, CancellationToken cancellationToken) Task~TeacherProfileResult~TeacherProfileDto~~
+  +UpdateAsync(long teacherUserId, UpdateTeacherProfileRequest request, CancellationToken cancellationToken) Task~TeacherProfileResult~TeacherProfileDto~~
+  +GetOwnAsync(long teacherUserId, CancellationToken cancellationToken) Task~TeacherProfileResult~TeacherOwnProfileDto~~
+  +UpdateAsync(long teacherUserId, UpdateTeacherProfileRequest request, CancellationToken cancellationToken) Task~TeacherProfileResult~TeacherOwnProfileDto~~
+}
+class UserLookup {
+  <<feature_branch_service>>
+  +FindByEmailOrUserNameAsync(this UserManager~User~ users, string login) Task~User?~$
+}
+class VerificationMailer {
+  <<integrated_service>>
+  +SendAsync(long userId, string name, string toEmail, string? language, bool invalidatePrevious, CancellationToken ct) Task~bool~
+}
+class VerifyEmailHandler {
+  <<integrated_handler>>
+  +HandleAsync(VerifyEmailRequest request, CancellationToken ct) Task~VerifyEmailStatus~
+}
+IdentityUserLong <|-- User
+User "1" -- "0..1" Student : profile
+User "1" -- "0..1" Teacher : profile
+User "1" -- "0..1" AcademyAdmin : profile
+User "1" -- "0..1" SystemAdmin : profile
+User "0..*" -- "0..*" IdentityRoleLong : assigned roles
+User "1" -- "0..*" RefreshToken : holds
+RefreshToken "0..*" --> "0..1" RefreshToken : replacement
+Academy "1" -- "0..*" AcademyAdmin : admins
+Academy "1" -- "0..*" AcademyRequest : requests
+User "1" -- "0..*" TeacherApplication : applicant
+TeacherApplication "1" -- "0..*" TeacherApplicationAttachment : evidence
+Teacher "1" -- "0..*" TeacherDiscipline : disciplines
+Academy "1" -- "0..*" AcademyDiscipline : disciplines
+Course "1" *-- "1" CourseDetails : EF owned
+CourseRequest "1" *-- "1" CourseDetails : EF owned
+Course "1" -- "0..*" CourseSession : generated dates
+Course "1" -- "0..*" CourseMaterial : files
+Course "1" -- "0..*" CourseEnrollment : registrations
+Student "1" -- "0..*" CourseEnrollment : student
+Academy "0..1" -- "0..*" Course : optional provider
+Academy "1" -- "0..*" CourseRequest : proposal owner
+Teacher "1" -- "0..*" Course : instructor
+Teacher "1" -- "0..*" CourseRequest : proposer
+Course "1" -- "0..*" CourseTag : course tags
+CourseRequest "1" -- "0..*" CourseRequestTag : proposal tags
+InterestTag "1" -- "0..*" CourseTag : taxonomy
+InterestTag "1" -- "0..*" CourseRequestTag : taxonomy
+Academy "1" -- "0..*" AcademyInvitation : invitations
+Academy "1" -- "0..*" AcademyTeacherMembership : affiliated teachers
+Teacher "1" -- "0..*" AcademyTeacherMembership : affiliations
+User "1" -- "0..*" AcademyInvitation : invited by
+Student "1" -- "0..1" StudentLearningPreferences
+Student "1" -- "0..*" StudentTopicInterest
+Student "1" -- "0..*" StudentLearningFormat
+Student "1" -- "0..*" StudentAvailabilitySlot
+Student "1" -- "0..1" StudentOnboarding
+Student "1" -- "0..*" RecitationAttempt : private attempts
+AnalyzeRecitationAttemptJob ..> RecitationAttempt : updates
+AnalyzeRecitationAttemptJob ..> RecitationAudioStorage : reads audio
+AnalyzeRecitationAttemptJob ..> TajweedServiceClient : calls
+TajweedServiceClient ..> TajweedFastAPI : HTTP analysis
+User "0..1" -- "0..*" Academy : owner
+User "1" -- "0..*" AcademyRequest : submitter
+User "0..1" -- "0..*" AcademyRequest : reviewer
+User "0..1" -- "0..*" TeacherApplication : reviewer
+User "1" -- "0..*" CourseMaterial : uploader
+User "0..1" -- "0..*" CourseRequest : reviewer
+Course "1" -- "0..*" EnrollmentRequest : proposed
+Student "1" -- "0..*" EnrollmentRequest : proposed
+Course "1" -- "0..*" WaitlistEntry : proposed
+Student "1" -- "0..*" WaitlistEntry : proposed
+Course "1" -- "0..*" Unit : proposed
+Unit "1" -- "0..*" Lesson : proposed
+Lesson "1" -- "0..*" LessonProgress : proposed
+Student "1" -- "0..*" LessonProgress : proposed
+CourseSession "1" -- "0..*" SessionAttendance : proposed
+Student "1" -- "0..*" SessionAttendance : proposed
+SessionAttendance "1" -- "0..*" AttendanceCorrection : proposed
+CourseSession "1" -- "0..*" SessionRecording : proposed
+Course "1" -- "0..*" Assignment : proposed
+Assignment "1" -- "0..*" AssignmentSubmission : proposed
+Student "1" -- "0..*" AssignmentSubmission : proposed
+Course "1" -- "0..*" GradeEntry : proposed
+Student "1" -- "0..*" GradeEntry : proposed
+Course "1" -- "0..*" GradingPolicy : proposed
+CourseSession "1" -- "0..*" TajweedRuleAssessment : proposed
+Student "1" -- "0..*" TajweedRuleAssessment : proposed
+TajweedRule "1" -- "0..*" TajweedRuleAssessment : proposed
+TajweedRule "1" -- "0..*" QuranAnnotation : proposed
+Student "1" -- "0..*" MemorizationProgress : proposed
+Course "1" -- "0..*" MemorizationProgress : proposed
+Student "1" -- "0..*" Certificate : proposed
+Course "1" -- "0..*" Certificate : proposed
+Badge "1" -- "0..*" EarnedBadge : proposed
+Student "1" -- "0..*" EarnedBadge : proposed
+Course "1" -- "0..*" Quiz : proposed
+Quiz "1" -- "0..*" QuizQuestion : proposed
+Quiz "1" -- "0..*" QuizAttempt : proposed
+Student "1" -- "0..*" QuizAttempt : proposed
+CourseSession "1" -- "0..*" LiveQuiz : proposed
+Quiz "1" -- "0..*" LiveQuiz : proposed
+Academy "1" -- "0..*" Competition : proposed
+Competition "1" -- "0..*" CompetitionEntry : proposed
+Student "1" -- "0..*" CompetitionEntry : proposed
+Student "1" -- "0..*" ChatConversation : proposed
+ChatConversation "1" -- "0..*" ChatMessage : proposed
+ChatMessage "1" -- "0..*" SourceCitation : proposed
+KnowledgeSource "1" -- "0..*" SourceCitation : proposed
+User "1" -- "0..*" FlashcardDeck : proposed
+FlashcardDeck "1" -- "0..*" Flashcard : proposed
+Flashcard "1" -- "0..*" FlashcardReview : proposed
+Student "1" -- "0..*" FlashcardReview : proposed
+User "1" -- "0..*" FeedPost : proposed
+Student "1" -- "0..*" StudyPartnerSession : proposed
+StudyPartnerRequest "1" -- "0..*" StudyPartnerSession : proposed
+User "1" -- "0..*" ProfileVisibilitySetting : proposed
+Student "1" -- "0..*" TeacherReview : proposed
+Teacher "1" -- "0..*" TeacherReview : proposed
+Student "1" -- "0..*" AcademyReview : proposed
+Academy "1" -- "0..*" AcademyReview : proposed
+Student "1" -- "0..*" Subscription : proposed
+Subscription "1" -- "0..*" Payment : proposed
+User "1" -- "0..*" Notification : proposed
+User "1" -- "0..*" NotificationPreference : proposed
+Student "1" -- "0..*" Recommendation : proposed
+Course "1" -- "0..*" Recommendation : proposed
+User "1" -- "0..*" ContentReport : proposed
+ContentReport "1" -- "0..*" ModerationDecision : proposed
+Student "1" -- "0..*" FriendRequest : proposed sender
+Student "1" -- "0..*" FriendRequest : proposed recipient
+Student "1" -- "0..*" StudyPartnerRequest : proposed sender
+Student "1" -- "0..*" StudyPartnerRequest : proposed recipient
+User "1" -- "0..*" DirectMessage : proposed sender
+User "1" -- "0..*" DirectMessage : proposed recipient
+Course "0..1" -- "0..*" Course : proposed prerequisite
+Lesson "0..*" -- "0..*" LibraryResource : proposed
+Course "0..*" -- "0..*" FlashcardDeck : proposed
+User "1" -- "0..*" GradeEntry : proposed assessor
+User "1" -- "0..*" TajweedRuleAssessment : proposed assessor
+User "1" -- "0..*" ModerationDecision : proposed reviewer
+FeedPost "0..1" -- "0..*" ContentReport : proposed
+Course "1" -- "0..*" Subscription : proposed
+Teacher "1" -- "0..*" Certificate : proposed issuer
+QuizAttempt "0..1" -- "0..*" GradeEntry : proposed
+CourseSession "0..1" -- "0..*" GradeEntry : proposed
+AssignmentSubmission "0..1" -- "0..*" GradeEntry : proposed
+
+TeacherApplication "1" -- "0..*" TeacherApplicationVerifiedDiscipline : branch verified disciplines
+IAuthService <|.. AuthService
+AuthService ..> RefreshToken : persists and revokes
+AuthService ..> LoginRequest : accepts
+AuthService ..> GoogleLoginRequest : accepts
+AuthService ..> AgeRules : account-rules branch only
+Retriever ..> Qwen3Reranker : optional reranking
+note for Academy "Owner uniqueness applies only to Individual providers with an owner."
+note for AcademyAdmin "DeactivatedAt exists on the membership branch."
+note for AcademyRequest "Status, review metadata and reason have private setters."
+note for RefreshToken "IsActive is computed. FK to successor is optional and non-unique."
+note for GoogleLoginRequest "DateOfBirth and Gender are account-rules branch additions."
+note for InterestTag "Shared taxonomy on selected course branch."
+note for TeacherApplicationVerifiedDiscipline "Branch key: TeacherApplicationId plus Discipline."
+note for StudentLearningPreferences "StudentUserId is the primary key, limiting the dependent to one row."
+note for StudentOnboarding "StudentUserId is the primary key. NotStarted is computed."
+note for CourseEnrollment "Branch key: CourseId plus StudentId. Enrollment workflow is proposed."
+
+IAccountGateway <|.. AccountGateway
+IPasswordResetService <|.. PasswordResetService
+IGoogleTokenValidator <|.. GoogleTokenValidator
+IEmailSender <|.. SmtpEmailSender
+IEmailSender <|.. ConsoleEmailSender
+IStudentProfileService <|.. StudentProfileService
+ITeacherProfileService <|.. TeacherProfileService
+ITeacherApplicationService <|.. TeacherApplicationService
+ITeacherApplicationAttachmentService <|.. TeacherApplicationAttachmentService
+IAcademyProfileService <|.. AcademyProfileService
+IAcademyRequestService <|.. AcademyRequestService
+IAcademyEmailService <|.. AcademyEmailService
+IAcademyInvitationService <|.. AcademyInvitationService
+IAcademyMemberService <|.. AcademyMemberService
+IAcademyAccessService <|.. AcademyAccessService
+IStudentPreferencesService <|.. StudentPreferencesService
+IFileStorage <|.. LocalCourseFileStorage
+VerifyEmailHandler ..> IAccountGateway
+AddStudentRoleHandler ..> IAccountGateway
+RegisterStudentHandler ..> IAccountGateway
+RegisterStudentHandler ..> RegisterStudentValidator
+RegisterStudentHandler ..> VerificationMailer
+ResendVerificationHandler ..> IAccountGateway
+ResendVerificationHandler ..> VerificationMailer
+VerificationMailer ..> IEmailSender
+RegistrationEndpoints ..> RegisterStudentHandler
+RegistrationEndpoints ..> VerifyEmailHandler
+RegistrationEndpoints ..> ResendVerificationHandler
+AccountEndpoints ..> AddStudentRoleHandler
+AcademyProfileEndpoints ..> IAcademyProfileService
+AcademyRequestEndpoints ..> IAcademyRequestService
+AcademyRequestService ..> AcademyRequest
+AcademyRequestService ..> IAcademyEmailService
+AcademyEmailService ..> IEmailSender
+PasswordResetService ..> IEmailSender
+AuthService ..> IGoogleTokenValidator
+AuthService ..> JwtTokenGenerator
+AuthService ..> UserLookup : account rules branch
+TeacherApplicationService ..> TeacherApplication
+TeacherApplicationAttachmentService ..> TeacherApplicationAttachment
+AcademyInvitationService ..> AcademyInvitation
+AcademyMemberService ..> AcademyAdmin
+AcademyMemberService ..> AcademyTeacherMembership
+AcademyAccessService ..> Academy
+CourseEndpoints ..> CourseRequest
+CourseEndpoints ..> CourseSchedule
+CourseSchedule ..> CourseDetails
+CourseSchedule ..> CourseSession
+CourseMaterialEndpoints ..> CourseMaterial
+CourseMaterialEndpoints ..> IFileStorage
+CatalogueEndpoints ..> Course
+StudentPreferencesService ..> StudentLearningPreferences
+StudentPreferencesService ..> StudentOnboarding
+TajweedAttemptEndpoints ..> RecitationAttempt
+TajweedAttemptEndpoints ..> RecitationUploadValidation
+TajweedAttemptEndpoints ..> AnalyzeRecitationAttemptJob
+StudentProfileService ..> Student
+TeacherProfileService ..> Teacher
+AcademyProfileService ..> Academy
+CourseEnrollmentWorkflow ..> CourseEnrollment : proposed workflow
+CourseEnrollmentWorkflow ..> Course : proposed workflow
+CourseEnrollmentWorkflow ..> EnrollmentRequest : proposed workflow
+CourseEnrollmentWorkflow ..> Payment : proposed workflow
+CourseOperationsWorkflow ..> Course : proposed workflow
+CourseOperationsWorkflow ..> CourseSession : proposed workflow
+CourseOperationsWorkflow ..> SessionRecording : proposed workflow
+LearningProgressWorkflow ..> LessonProgress : proposed workflow
+LearningProgressWorkflow ..> SessionAttendance : proposed workflow
+LearningProgressWorkflow ..> MemorizationProgress : proposed workflow
+AssessmentWorkflow ..> TajweedRuleAssessment : proposed workflow
+AssessmentWorkflow ..> Certificate : proposed workflow
+AssessmentWorkflow ..> EarnedBadge : proposed workflow
+LearnerEngagementWorkflow ..> StudyPartnerSession : proposed workflow
+LearnerEngagementWorkflow ..> DirectMessage : proposed workflow
+LearnerEngagementWorkflow ..> Notification : proposed workflow
+LearnerEngagementWorkflow ..> Recommendation : proposed workflow
+LearningContentWorkflow ..> Course : proposed workflow
+LearningContentWorkflow ..> Lesson : proposed workflow
+LearningContentWorkflow ..> Assignment : proposed workflow
+LearningContentWorkflow ..> Quiz : proposed workflow
+LearningContentWorkflow ..> FlashcardReview : proposed workflow
+note for Course "Proposed operations are owned by CourseOperationsWorkflow and CourseEnrollmentWorkflow."
+note for CourseSession "CourseOperationsWorkflow owns proposed operational transitions. Generate is source-backed on CourseSchedule."
+note for TeacherApplicationService "ApproveAsync has separate dev and verified-discipline branch signatures."
+note for AuthService "LinkGoogleAsync and DropUnprovenPasswordAsync come from separate branch variants."
+note for TajweedFastAPI "FastAPI module functions belong to app.main. See the operations inventory."
+style IdentityUserLong fill:#F1F5F9,stroke:#475569,color:#0F172A
+style User fill:#DCFCE7,stroke:#475569,color:#0F172A
+style Student fill:#DCFCE7,stroke:#475569,color:#0F172A
+style Teacher fill:#DCFCE7,stroke:#475569,color:#0F172A
+style AcademyAdmin fill:#EDE9FE,stroke:#475569,color:#0F172A
+style SystemAdmin fill:#DCFCE7,stroke:#475569,color:#0F172A
+style Academy fill:#DCFCE7,stroke:#475569,color:#0F172A
+style AcademyRequest fill:#DCFCE7,stroke:#475569,color:#0F172A
+style TeacherApplication fill:#EDE9FE,stroke:#475569,color:#0F172A
+style TeacherApplicationAttachment fill:#DCFCE7,stroke:#475569,color:#0F172A
+style RefreshToken fill:#DCFCE7,stroke:#475569,color:#0F172A
+style TeacherDiscipline fill:#DCFCE7,stroke:#475569,color:#0F172A
+style AcademyDiscipline fill:#DCFCE7,stroke:#475569,color:#0F172A
+style IdentityRoleLong fill:#F1F5F9,stroke:#475569,color:#0F172A
+style Gender fill:#DCFCE7,stroke:#475569,color:#0F172A
+style Discipline fill:#DCFCE7,stroke:#475569,color:#0F172A
+style AcademyMode fill:#DCFCE7,stroke:#475569,color:#0F172A
+style AcademyType fill:#DCFCE7,stroke:#475569,color:#0F172A
+style ApprovalStatus fill:#DCFCE7,stroke:#475569,color:#0F172A
+style TeacherApplicationStatus fill:#DCFCE7,stroke:#475569,color:#0F172A
+style Course fill:#DBEAFE,stroke:#475569,color:#0F172A
+style CourseDetails fill:#DBEAFE,stroke:#475569,color:#0F172A
+style CourseSession fill:#DBEAFE,stroke:#475569,color:#0F172A
+style CourseRequest fill:#DBEAFE,stroke:#475569,color:#0F172A
+style CourseEnrollment fill:#DBEAFE,stroke:#475569,color:#0F172A
+style CourseMaterial fill:#DBEAFE,stroke:#475569,color:#0F172A
+style CourseTag fill:#DBEAFE,stroke:#475569,color:#0F172A
+style CourseRequestTag fill:#DBEAFE,stroke:#475569,color:#0F172A
+style InterestTag fill:#DBEAFE,stroke:#475569,color:#0F172A
+style CourseJoinMode fill:#DBEAFE,stroke:#475569,color:#0F172A
+style AcademyInvitation fill:#DBEAFE,stroke:#475569,color:#0F172A
+style AcademyTeacherMembership fill:#DBEAFE,stroke:#475569,color:#0F172A
+style AcademyInvitationStatus fill:#DBEAFE,stroke:#475569,color:#0F172A
+style StudentLearningPreferences fill:#DBEAFE,stroke:#475569,color:#0F172A
+style StudentTopicInterest fill:#DBEAFE,stroke:#475569,color:#0F172A
+style StudentLearningFormat fill:#DBEAFE,stroke:#475569,color:#0F172A
+style StudentAvailabilitySlot fill:#DBEAFE,stroke:#475569,color:#0F172A
+style StudentOnboarding fill:#DBEAFE,stroke:#475569,color:#0F172A
+style StudentOnboardingStatus fill:#DBEAFE,stroke:#475569,color:#0F172A
+style RecitationAttempt fill:#DBEAFE,stroke:#475569,color:#0F172A
+style AnalyzeRecitationAttemptJob fill:#DBEAFE,stroke:#475569,color:#0F172A
+style RecitationAudioStorage fill:#DBEAFE,stroke:#475569,color:#0F172A
+style TajweedFastAPI fill:#F1F5F9,stroke:#475569,color:#0F172A
+style EnrollmentRequest fill:#FEF3C7,stroke:#475569,color:#0F172A
+style WaitlistEntry fill:#FEF3C7,stroke:#475569,color:#0F172A
+style Unit fill:#FEF3C7,stroke:#475569,color:#0F172A
+style Lesson fill:#FEF3C7,stroke:#475569,color:#0F172A
+style LessonProgress fill:#FEF3C7,stroke:#475569,color:#0F172A
+style SessionAttendance fill:#FEF3C7,stroke:#475569,color:#0F172A
+style AttendanceCorrection fill:#FEF3C7,stroke:#475569,color:#0F172A
+style SessionRecording fill:#FEF3C7,stroke:#475569,color:#0F172A
+style Assignment fill:#FEF3C7,stroke:#475569,color:#0F172A
+style AssignmentSubmission fill:#FEF3C7,stroke:#475569,color:#0F172A
+style GradeEntry fill:#FEF3C7,stroke:#475569,color:#0F172A
+style GradingPolicy fill:#FEF3C7,stroke:#475569,color:#0F172A
+style TajweedRuleAssessment fill:#FEF3C7,stroke:#475569,color:#0F172A
+style TajweedRule fill:#FEF3C7,stroke:#475569,color:#0F172A
+style QuranAnnotation fill:#FEF3C7,stroke:#475569,color:#0F172A
+style MemorizationProgress fill:#FEF3C7,stroke:#475569,color:#0F172A
+style Certificate fill:#FEF3C7,stroke:#475569,color:#0F172A
+style Badge fill:#FEF3C7,stroke:#475569,color:#0F172A
+style EarnedBadge fill:#FEF3C7,stroke:#475569,color:#0F172A
+style Quiz fill:#FEF3C7,stroke:#475569,color:#0F172A
+style QuizQuestion fill:#FEF3C7,stroke:#475569,color:#0F172A
+style QuizAttempt fill:#FEF3C7,stroke:#475569,color:#0F172A
+style LiveQuiz fill:#FEF3C7,stroke:#475569,color:#0F172A
+style Competition fill:#FEF3C7,stroke:#475569,color:#0F172A
+style CompetitionEntry fill:#FEF3C7,stroke:#475569,color:#0F172A
+style ChatConversation fill:#FEF3C7,stroke:#475569,color:#0F172A
+style ChatMessage fill:#FEF3C7,stroke:#475569,color:#0F172A
+style SourceCitation fill:#FEF3C7,stroke:#475569,color:#0F172A
+style KnowledgeSource fill:#FEF3C7,stroke:#475569,color:#0F172A
+style FlashcardDeck fill:#FEF3C7,stroke:#475569,color:#0F172A
+style Flashcard fill:#FEF3C7,stroke:#475569,color:#0F172A
+style FlashcardReview fill:#FEF3C7,stroke:#475569,color:#0F172A
+style FeedPost fill:#FEF3C7,stroke:#475569,color:#0F172A
+style FriendRequest fill:#FEF3C7,stroke:#475569,color:#0F172A
+style StudyPartnerRequest fill:#FEF3C7,stroke:#475569,color:#0F172A
+style StudyPartnerSession fill:#FEF3C7,stroke:#475569,color:#0F172A
+style DirectMessage fill:#FEF3C7,stroke:#475569,color:#0F172A
+style ProfileVisibilitySetting fill:#FEF3C7,stroke:#475569,color:#0F172A
+style LibraryResource fill:#FEF3C7,stroke:#475569,color:#0F172A
+style TeacherReview fill:#FEF3C7,stroke:#475569,color:#0F172A
+style AcademyReview fill:#FEF3C7,stroke:#475569,color:#0F172A
+style Subscription fill:#FEF3C7,stroke:#475569,color:#0F172A
+style Payment fill:#FEF3C7,stroke:#475569,color:#0F172A
+style Notification fill:#FEF3C7,stroke:#475569,color:#0F172A
+style NotificationPreference fill:#FEF3C7,stroke:#475569,color:#0F172A
+style Recommendation fill:#FEF3C7,stroke:#475569,color:#0F172A
+style ContentReport fill:#FEF3C7,stroke:#475569,color:#0F172A
+style ModerationDecision fill:#FEF3C7,stroke:#475569,color:#0F172A
+style CourseLevel fill:#DBEAFE,stroke:#475569,color:#0F172A
+style InterestTagKind fill:#DBEAFE,stroke:#475569,color:#0F172A
+style TeacherApplicationVerifiedDiscipline fill:#DBEAFE,stroke:#475569,color:#0F172A
+style AuthService fill:#EDE9FE,stroke:#475569,color:#0F172A
+style IAuthService fill:#DCFCE7,stroke:#475569,color:#0F172A
+style LoginRequest fill:#DCFCE7,stroke:#475569,color:#0F172A
+style GoogleLoginRequest fill:#EDE9FE,stroke:#475569,color:#0F172A
+style AgeRules fill:#DBEAFE,stroke:#475569,color:#0F172A
+style Retriever fill:#DBEAFE,stroke:#475569,color:#0F172A
+style Qwen3Reranker fill:#DBEAFE,stroke:#475569,color:#0F172A
+style TajweedServiceClient fill:#DBEAFE,stroke:#475569,color:#0F172A
+style AcademyAccessService fill:#DBEAFE,stroke:#475569,color:#0F172A
+style AcademyEmailService fill:#DCFCE7,stroke:#475569,color:#0F172A
+style AcademyInvitationService fill:#DBEAFE,stroke:#475569,color:#0F172A
+style AcademyMemberService fill:#DBEAFE,stroke:#475569,color:#0F172A
+style AcademyProfileEndpoints fill:#DBEAFE,stroke:#475569,color:#0F172A
+style AcademyProfileService fill:#EDE9FE,stroke:#475569,color:#0F172A
+style AcademyRequestEndpoints fill:#DCFCE7,stroke:#475569,color:#0F172A
+style AcademyRequestService fill:#DCFCE7,stroke:#475569,color:#0F172A
+style AcademyScopeQueries fill:#DBEAFE,stroke:#475569,color:#0F172A
+style AccountEndpoints fill:#DCFCE7,stroke:#475569,color:#0F172A
+style AccountGateway fill:#EDE9FE,stroke:#475569,color:#0F172A
+style AddStudentRoleHandler fill:#DCFCE7,stroke:#475569,color:#0F172A
+style AssessmentWorkflow fill:#FEF3C7,stroke:#475569,color:#0F172A
+style CatalogueEndpoints fill:#DBEAFE,stroke:#475569,color:#0F172A
+style ConsoleEmailSender fill:#DCFCE7,stroke:#475569,color:#0F172A
+style CourseEndpoints fill:#DBEAFE,stroke:#475569,color:#0F172A
+style CourseEnrollmentWorkflow fill:#FEF3C7,stroke:#475569,color:#0F172A
+style CourseMaterialEndpoints fill:#DBEAFE,stroke:#475569,color:#0F172A
+style CourseOperationsWorkflow fill:#FEF3C7,stroke:#475569,color:#0F172A
+style CourseSchedule fill:#DBEAFE,stroke:#475569,color:#0F172A
+style GoogleTokenValidator fill:#DCFCE7,stroke:#475569,color:#0F172A
+style IAcademyAccessService fill:#DBEAFE,stroke:#475569,color:#0F172A
+style IAcademyEmailService fill:#DCFCE7,stroke:#475569,color:#0F172A
+style IAcademyInvitationService fill:#DBEAFE,stroke:#475569,color:#0F172A
+style IAcademyMemberService fill:#DBEAFE,stroke:#475569,color:#0F172A
+style IAcademyProfileService fill:#EDE9FE,stroke:#475569,color:#0F172A
+style IAcademyRequestService fill:#DCFCE7,stroke:#475569,color:#0F172A
+style IAccountGateway fill:#EDE9FE,stroke:#475569,color:#0F172A
+style IEmailSender fill:#DCFCE7,stroke:#475569,color:#0F172A
+style IFileStorage fill:#DBEAFE,stroke:#475569,color:#0F172A
+style IGoogleTokenValidator fill:#DCFCE7,stroke:#475569,color:#0F172A
+style IPasswordResetService fill:#DCFCE7,stroke:#475569,color:#0F172A
+style IStudentPreferencesService fill:#DBEAFE,stroke:#475569,color:#0F172A
+style IStudentProfileService fill:#DCFCE7,stroke:#475569,color:#0F172A
+style ITeacherApplicationAttachmentService fill:#DCFCE7,stroke:#475569,color:#0F172A
+style ITeacherApplicationService fill:#EDE9FE,stroke:#475569,color:#0F172A
+style ITeacherProfileService fill:#EDE9FE,stroke:#475569,color:#0F172A
+style JwtTokenGenerator fill:#DCFCE7,stroke:#475569,color:#0F172A
+style LearnerEngagementWorkflow fill:#FEF3C7,stroke:#475569,color:#0F172A
+style LearningContentWorkflow fill:#FEF3C7,stroke:#475569,color:#0F172A
+style LearningProgressWorkflow fill:#FEF3C7,stroke:#475569,color:#0F172A
+style LocalCourseFileStorage fill:#DBEAFE,stroke:#475569,color:#0F172A
+style PasswordResetService fill:#DCFCE7,stroke:#475569,color:#0F172A
+style PhoneNumberRules fill:#DBEAFE,stroke:#475569,color:#0F172A
+style RecitationUploadValidation fill:#DBEAFE,stroke:#475569,color:#0F172A
+style RegisterStudentHandler fill:#DCFCE7,stroke:#475569,color:#0F172A
+style RegisterStudentValidator fill:#DCFCE7,stroke:#475569,color:#0F172A
+style RegistrationEndpoints fill:#DCFCE7,stroke:#475569,color:#0F172A
+style ResendVerificationHandler fill:#DCFCE7,stroke:#475569,color:#0F172A
+style SmtpEmailSender fill:#DCFCE7,stroke:#475569,color:#0F172A
+style StudentPreferencesService fill:#DBEAFE,stroke:#475569,color:#0F172A
+style StudentProfileService fill:#DCFCE7,stroke:#475569,color:#0F172A
+style TajweedAttemptEndpoints fill:#DBEAFE,stroke:#475569,color:#0F172A
+style TeacherApplicationAttachmentService fill:#DCFCE7,stroke:#475569,color:#0F172A
+style TeacherApplicationService fill:#EDE9FE,stroke:#475569,color:#0F172A
+style TeacherProfileService fill:#EDE9FE,stroke:#475569,color:#0F172A
+style UserLookup fill:#DBEAFE,stroke:#475569,color:#0F172A
+style VerificationMailer fill:#DCFCE7,stroke:#475569,color:#0F172A
+style VerifyEmailHandler fill:#DCFCE7,stroke:#475569,color:#0F172A
