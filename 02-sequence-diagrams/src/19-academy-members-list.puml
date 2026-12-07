@@ -1,0 +1,37 @@
+@startuml 19-academy-members-list
+!include _style.iuml
+title Academy members list (owner, admins, teachers)
+
+actor "Academy admin" as Admin
+box "Frontend (React)" #EEF4FB
+  participant "AcademyMembersPage\n(LiveMembers)" as Page
+  participant "academy/profileApi.ts\n+ membersApi.ts" as Client
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+  participant "AcademyProfileEndpoints\nGET /academies/me/profile" as Profile
+  participant "AcademyMemberEndpoints\nGET /academies/{id}/members" as API
+  participant "AcademyMemberService" as Service
+  participant "AcademyAccessService" as Access
+end box
+database "SQL Server" as DB
+
+Admin -> Page : open Members
+Page -> Client : getAcademyProfile()
+Client -> Profile : GET /api/v1/academies/me/profile
+Profile --> Page : 200 { id, ... }
+loop on open and 250 ms after typing in search
+  Page -> Client : listMembers(id, search)
+  Client -> API : GET /academies/{id}/members?search&page=1&pageSize=50
+  API -> API : check role / isActive / page / pageSize
+  API -> Service : ListAsync
+  Service -> Access : admin of this approved academy?
+  alt no
+    API --> Page : 404
+    Page --> Admin : error + Retry
+  else yes
+    Service -> DB : AcademyAdmins (Owner if OwnerUserId = user)\n∪ AcademyTeacherMemberships\nfilter by name/email, role, active; order by name
+    API --> Page : 200 { items: [ { userId, name, email, role, isActive } ], totalCount }
+    Page --> Admin : table: name, email, role, Active/Deactivated
+  end
+end
+@enduml

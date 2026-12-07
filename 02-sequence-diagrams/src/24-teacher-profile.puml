@@ -1,0 +1,45 @@
+@startuml 24-teacher-profile
+!include _style.iuml
+title Teacher profile: edit own, public view
+
+actor Teacher
+actor Student
+box "Frontend (React)" #EEF4FB
+  participant "TeacherProfilePage\n/teacher/profile" as Page
+  participant "TeacherProfileView\n/student/teachers/:id" as View
+  participant "profile/api.ts" as Client
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+  participant "TeacherProfileEndpoints\n/teachers" as API
+  participant "TeacherProfileService" as Service
+end box
+database "SQL Server" as DB
+
+== Own profile ==
+Teacher -> Page : open
+Page -> Client : getMyTeacherProfile()
+Client -> API : GET /teachers/me/profile
+API -> Service : GetOwnAsync(userId)
+Service -> DB : user + teacher + disciplines
+API --> Page : 200 (with phone, disciplinesLocked)
+Teacher -> Page : edit; disciplines only if not chosen yet
+Page -> Client : updateMyTeacherProfile(input)
+Client -> API : PUT /teachers/me/profile
+API -> Service : UpdateAsync
+alt disciplines changed after being locked
+  API --> Page : 400 disciplines locked
+else invalid
+  API --> Page : 400 field errors
+else ok
+  Service -> DB : UPDATE teacher (+ first disciplines)
+  API --> Page : 200
+end
+
+== Public view ==
+Student -> View : open a teacher
+View -> Client : getTeacherProfile(id)
+Client -> API : GET /teachers/{id}/profile (any logged-in user)
+API -> Service : GetPublicAsync(id)
+Service -> DB : teacher (no phone)
+API --> View : 200 / 404
+@enduml

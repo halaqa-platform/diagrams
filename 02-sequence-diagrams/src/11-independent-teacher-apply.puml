@@ -1,0 +1,46 @@
+@startuml 11-independent-teacher-apply
+!include _style.iuml
+title Independent teacher applies (ID photos + certificates)
+
+actor Teacher
+box "Frontend (React)" #EEF4FB
+  participant "TeacherApplyPage\n/auth/apply-teacher\n(path: Independent)" as Page
+  participant "teacher/applyApi.ts\nsubmitTeacherApplication" as Client
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+  participant "TeacherApplicationEndpoints\nPOST /teacher-applications" as API
+  participant "TeacherApplicationService" as Service
+  participant "UserManager" as Identity
+end box
+database "SQL Server" as DB
+participant "File storage" as Files
+participant "Email sender" as Mail
+
+Teacher -> Page : choose "Independent"
+Teacher -> Page : step 1 basic info
+Teacher -> Page : step 2 disciplines, years of experience,\nmode (+ city/address), qualifications
+Teacher -> Page : step 3 national ID front + back (JPG/PNG),\ncertificates (1–10 PDFs)
+Page -> Page : validate each step
+Page -> Client : submit(form + files)
+Client -> API : POST /api/v1/teacher-applications (multipart)
+API -> API : parse fields, files ≤ 5 MB each
+alt unreadable fields / files
+  API --> Client : 400 field errors
+else ok
+  API -> Service : ApplyAsync(request, files)
+  Service -> DB : email / username / phone taken?
+  alt taken
+    API --> Client : 409 taken fields
+  else free
+    Service -> Files : check signatures, store ID photos + PDFs
+    group one transaction
+      Service -> Identity : CreateAsync(user) — locked while pending
+      Service -> DB : INSERT Academies (type Individual, Pending)
+      Service -> DB : INSERT TeacherApplications (Pending)\n+ disciplines + attachments (ID front/back, certificates)
+    end
+    Service -> Mail : "application received" + verify link
+    API --> Client : 201
+    Page --> Teacher : "Application sent"
+  end
+end
+@enduml

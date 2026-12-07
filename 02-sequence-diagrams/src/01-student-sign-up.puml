@@ -1,0 +1,47 @@
+@startuml 01-student-sign-up
+!include _style.iuml
+title Student sign-up
+
+actor Student
+box "Frontend (React)" #EEF4FB
+  participant "RegisterPage\n/auth/register" as Page
+  participant "auth/api.ts\n+ api/client.ts" as Client
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+  participant "RegistrationEndpoints\nPOST /auth/register" as API
+  participant "RegisterStudentHandler" as Handler
+  participant "UserManager\n(ASP.NET Identity)" as Identity
+end box
+database "SQL Server" as DB
+participant "Email sender" as Mail
+
+Student -> Page : fill basic info (name, username, email,\npassword, phone, gender, date of birth, country, bio)
+Page -> Page : validate fields in the browser
+alt problems found
+  Page --> Student : show errors under the fields
+else all fields fine
+  Page -> Client : registerRequest(form)
+  Client -> API : POST /api/v1/auth/register (JSON)
+  note right of API : rate limited ("auth")
+  API -> Handler : HandleAsync(request)
+  Handler -> Handler : BasicInfoValidator
+  Handler -> DB : is email / username / phone taken?
+  alt taken
+    Handler --> API : Conflict + field errors
+    API --> Client : 409 { errors: { email: email_taken ... } }
+    Client --> Page : ApiError
+    Page --> Student : show "taken" under each field
+  else free
+    Handler -> Identity : CreateAsync(user, password)
+    Identity -> DB : INSERT AspNetUsers
+    Handler -> Identity : AddOnlyRoleAsync(user, "Student")
+    Handler -> DB : INSERT Students
+    Handler -> Identity : GenerateEmailConfirmationTokenAsync
+    Handler -> Mail : send verification link
+    Handler --> API : Created(userId)
+    API --> Client : 201 { userId, verificationEmailSent }
+    Client --> Page : ok
+    Page --> Student : go to /auth/check-email
+  end
+end
+@enduml

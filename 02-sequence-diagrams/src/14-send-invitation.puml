@@ -1,0 +1,55 @@
+@startuml 14-send-invitation
+!include _style.iuml
+title Academy invites a teacher or an admin by email
+
+actor "Academy admin\n(or owner)" as Admin
+actor "Invited person" as Invitee
+box "Frontend (React)" #EEF4FB
+  participant "AcademyMembersPage\n+ InviteCard" as Card
+  participant "academy/invitationsApi.ts" as Client
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+  participant "AcademyInvitationEndpoints\nPOST /academies/{id}/invitations" as API
+  participant "AcademyInvitationService" as Service
+  participant "AcademyAccessService" as Access
+  participant "InvitationCode /\nInvitationEmail" as Code
+end box
+database "SQL Server" as DB
+participant "Email sender" as Mail
+
+Admin -> Card : email + role (Teacher / Admin)
+Card -> Card : validate email
+Card -> Client : sendInvitation(academyId, { email, role })
+Client -> API : POST /api/v1/academies/{id}/invitations
+API -> Service : SendAsync
+Service -> Access : admin of this approved academy?
+alt not an admin
+  API --> Client : 404
+else role = Admin and caller is not the owner
+  Service -> Access : IsOwnerAsync
+  API --> Client : 403 role owner_only
+  Card --> Admin : "Only the owner can invite admins"
+else allowed
+  Service -> DB : already a member in this role?\npending invitation for this email?
+  alt yes
+    API --> Client : 409
+    Card --> Admin : "Already invited / already a member"
+  else admin invitation to an email that has an account
+    API --> Client : 409 email email_has_account
+  else ok
+    Service -> Code : new link token (32 bytes)\n+ NewUniqueCodeAsync ("K7QX-M2PA")
+    Service -> DB : INSERT AcademyInvitations\n(Role, TokenHash, CodeHash, Pending, expires in 14 days)
+    Service -> DB : academy name; does a teacher\ninvitee already have an account?
+    Service -> Code : InvitationEmail.Build(academy, role, hasAccount)
+    Service -> Mail : send email
+    alt email failed
+      API --> Client : 503 (saved; Resend can try again)
+    else sent
+      API --> Client : 201 { invitationId, expiresAt }
+      Card -> Client : listInvitations(academyId)
+      Card --> Admin : "Invitation sent" + pending list
+      Mail -> Invitee : "<Academy> invited you to join as a teacher/an admin"\nno account → code + sign-up link\nhas account → "log in and accept" link
+    end
+  end
+end
+@enduml

@@ -1,0 +1,34 @@
+@startuml 06-logout
+!include _style.iuml
+title Logout (this device / all devices)
+
+actor User
+box "Frontend (React)" #EEF4FB
+  participant "AppShell menu" as Page
+  participant "auth/session.ts" as Session
+  participant "api/client.ts" as Client
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+  participant "AuthEndpoints" as API
+  participant "AuthService" as Auth
+end box
+database "SQL Server" as DB
+
+alt this device
+  User -> Page : Log out
+  Page -> Client : logoutRequest()
+  Client -> API : POST /api/v1/auth/logout (cookie)
+  API -> Auth : LogoutAsync(refresh token)
+  Auth -> DB : revoke this refresh token
+  API --> Client : 204 + delete cookie
+else all devices
+  User -> Page : Log out everywhere
+  Page -> Client : logout-all request
+  Client -> API : POST /api/v1/auth/logout-all (Bearer JWT)
+  API -> Auth : LogoutAllAsync(userId)
+  Auth -> DB : revoke every refresh token of the user
+  API --> Client : 204 + delete cookie
+end
+Page -> Session : signOut() (forget the access token)
+Page --> User : landing page
+@enduml

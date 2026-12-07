@@ -1,0 +1,48 @@
+@startuml 02-verify-email
+!include _style.iuml
+title Verify email and resend verification
+
+actor User
+participant "Email inbox" as Inbox
+box "Frontend (React)" #EEF4FB
+  participant "VerifyEmailPage\n/auth/verify-email" as Verify
+  participant "CheckEmailPage\n/auth/check-email" as Check
+  participant "api/client.ts" as Client
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+  participant "RegistrationEndpoints" as API
+  participant "VerifyEmailHandler /\nResendVerificationHandler" as Handler
+  participant "UserManager" as Identity
+end box
+database "SQL Server" as DB
+participant "Email sender" as Mail
+
+== Verify ==
+User -> Inbox : open verification email
+Inbox -> Verify : click link (?userId&token)
+Verify -> Client : verifyEmailRequest(userId, token)
+Client -> API : POST /api/v1/auth/verify-email
+API -> Handler : HandleAsync
+Handler -> Identity : ConfirmEmailAsync(user, token)
+Identity -> DB : UPDATE EmailConfirmed = 1
+alt confirmed / already confirmed
+  API --> Client : 200 { status: "confirmed" | "already_confirmed" }
+  Verify --> User : "Email verified" + Log in button
+else invalid or expired token
+  API --> Client : 400 token invalid_or_expired_token
+  Verify --> User : "Link expired" + resend option
+end
+
+== Resend ==
+User -> Check : click "Resend email"
+Check -> Client : resendVerificationRequest(email)
+Client -> API : POST /api/v1/auth/resend-verification
+note right of API : rate limited
+API -> Handler : HandleAsync
+Handler -> DB : find unconfirmed user by email
+opt user exists and not confirmed
+  Handler -> Mail : send new verification link
+end
+API --> Client : 200 (same answer whether or not the account exists)
+Check --> User : "If the account exists, we sent a new email"
+@enduml

@@ -1,0 +1,38 @@
+@startuml 25-route-guard-role-check
+!include _style.iuml
+title Role-protected pages and API policies
+
+actor User
+box "Frontend (React)" #EEF4FB
+  participant "router.tsx\nRequireRole" as Guard
+  participant "auth/session.ts" as Session
+  participant "Portal page" as Page
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+  participant "JWT bearer +\nauthorization policies" as Auth
+  participant "Endpoint\n(e.g. /role-check/teacher)" as API
+end box
+
+User -> Guard : open /teacher/...
+Guard -> Session : status + user roles
+alt status unknown
+  Session -> Session : refresh() (see refresh diagram)
+end
+alt signed out
+  Guard --> User : redirect to /auth/login?next=...
+else wrong role
+  Guard --> User : not allowed / redirect home
+else right role
+  Guard -> Page : render AppShell + page
+  Page -> Auth : API request with Bearer JWT
+  Auth -> Auth : validate token, check role policy\n(Student, Teacher, AcademyAdmin, SystemAdmin)
+  alt no/invalid token
+    Auth --> Page : 401
+  else role not allowed
+    Auth --> Page : 403
+  else ok
+    Auth -> API : run handler
+    API --> Page : 200
+  end
+end
+@enduml

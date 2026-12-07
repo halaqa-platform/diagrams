@@ -1,0 +1,58 @@
+@startuml 08-register-academy
+!include _style.iuml
+title Register an academy (2 steps: academy details, then owner details)
+
+actor Owner
+box "Frontend (React)" #EEF4FB
+  participant "AcademyRequestPage\n/auth/register-academy" as Page
+  participant "academy/api.ts\nsubmitAcademyRequest" as Client
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+  participant "AcademyRequestEndpoints\nPOST /academy-requests" as API
+  participant "AcademyRequestService" as Service
+  participant "UserManager" as Identity
+end box
+database "SQL Server" as DB
+participant "File storage" as Files
+participant "Email sender" as Mail
+
+== Step 1: the academy ==
+Owner -> Page : name, email, phone, country, founded year,\ndisciplines, mode (+ city/address), licence PDF
+Page -> Page : validate step 1
+alt problems
+  Page --> Owner : errors under the fields
+else ok
+  Page --> Owner : step 2
+end
+
+== Step 2: the owner ==
+Owner -> Page : basic info (name, username, email,\npassword, phone, gender, date of birth...)
+Page -> Page : validate step 2
+Page -> Client : submit(academy + owner + PDF)
+Client -> API : POST /api/v1/academy-requests (multipart/form-data)
+API -> API : read form, size limit 5 MB
+API -> Service : RegisterAsync(input, documents)
+Service -> Service : CreateAcademyRequestValidator\n(basic info + academy fields + disciplines)
+alt invalid
+  API --> Client : 400 field errors
+  Page --> Owner : errors (academy fields → back to step 1)
+else valid
+  Service -> DB : email / username / phone / academy email taken?
+  alt taken
+    API --> Client : 409 taken fields
+    Page --> Owner : errors under those fields
+  else free
+    Service -> Files : check PDF signature, store file
+    group one transaction
+      Service -> Identity : CreateAsync(owner) — locked until approval
+      Service -> Identity : AddOnlyRoleAsync("AcademyAdmin")
+      Service -> DB : INSERT Academies (Pending)\n+ AcademyDisciplines
+      Service -> DB : INSERT AcademyAdmins (owner)
+      Service -> DB : INSERT AcademyRequests + Attachments
+    end
+    Service -> Mail : "request received" + verify-email link
+    API --> Client : 201 { id, academyId, status: Pending }
+    Page --> Owner : "Request sent, we will email you"
+  end
+end
+@enduml

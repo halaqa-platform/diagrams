@@ -1,0 +1,48 @@
+@startuml 16-teacher-joins-with-code
+!include _style.iuml
+title Teacher signs up with an academy invitation code
+
+actor Teacher
+participant "Email inbox" as Inbox
+box "Frontend (React)" #EEF4FB
+  participant "TeacherApplyPage\n/auth/apply-teacher\n(path: With an academy)" as Page
+  participant "teacher/applyApi.ts\njoinAsAcademyTeacher" as Client
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+  participant "AcademyJoinEndpoints\nPOST /auth/register/teacher" as API
+  participant "AcademyJoinService" as Service
+  participant "UserManager" as Identity
+end box
+database "SQL Server" as DB
+participant "Email sender" as Mail
+
+Inbox -> Teacher : invitation email with code "K7QX-M2PA"
+Teacher -> Page : choose "With an academy"
+Teacher -> Page : basic info (the invited email) + invitation code
+Page -> Page : validate
+Page -> Client : joinAsAcademyTeacher(form)
+Client -> API : POST /api/v1/auth/register/teacher
+note right of API : public, rate limited
+API -> Service : JoinAsTeacherAsync
+Service -> Service : validate basic info,\nnormalize code, hash it
+Service -> DB : email / username / phone taken?
+alt taken
+  API --> Client : 409 taken fields
+else free
+  group one transaction
+    Service -> DB : open invitation with this CodeHash,\nthis email, role Teacher, Pending, not expired?
+    alt none
+      API --> Client : 400 invitationCode invalid_invitation_code
+      Page --> Teacher : "This code doesn't match your email"
+    else found
+      Service -> DB : claim it: Status = Accepted
+      Service -> Identity : CreateAsync(user)
+      Service -> Identity : AddOnlyRoleAsync("Teacher")
+      Service -> DB : INSERT Teachers\n+ AcademyTeacherMemberships
+    end
+  end
+  Service -> Mail : verify-email link
+  API --> Client : 201 { academyName }
+  Page --> Teacher : "You joined <academy>. Verify your email, then log in"
+end
+@enduml

@@ -1,0 +1,56 @@
+@startuml 03-login
+!include _style.iuml
+title Login (student / teacher / academy / system admin portals)
+
+actor User
+box "Frontend (React)" #EEF4FB
+  participant "LoginPage\n/auth/login/{portal}" as Page
+  participant "auth/session.ts" as Session
+  participant "api/client.ts" as Client
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+  participant "AuthEndpoints\nPOST /auth/login" as API
+  participant "AuthService" as Auth
+  participant "UserManager" as Identity
+end box
+database "SQL Server" as DB
+
+User -> Page : email/username + password
+Page -> Client : loginRequest({ login, password, portal })
+Client -> API : POST /api/v1/auth/login
+API -> Auth : LoginAsync
+Auth -> Identity : find user by email or username
+alt no such user
+  Auth --> API : InvalidCredentials
+  API --> Client : 401 invalid_credentials
+else user found
+  Auth -> Identity : IsLockedOutAsync
+  alt locked (e.g. academy waiting for approval,\nteacher application pending/rejected)
+    Auth -> Identity : CheckPasswordAsync
+    Auth -> DB : latest academy request / teacher application
+    Auth --> API : review status (pending / rejected + reason)
+    API --> Client : 403 with status details\n(teachers also get a status pass)
+    Page --> User : explain the review status\n(teacher → /auth/teacher-status)
+  else not locked
+    Auth -> Identity : CheckPasswordAsync
+    alt wrong password
+      Auth -> Identity : AccessFailedAsync (count failures)
+      API --> Client : 401 invalid_credentials
+    else right password
+      Auth -> Auth : role matches this portal?
+      alt wrong portal
+        API --> Client : 403 wrong_portal
+      else email not verified
+        API --> Client : 403 email_not_confirmed
+      else all good
+        Auth -> DB : INSERT RefreshTokens (hash, device, expiry)
+        Auth --> API : JWT access token + refresh token
+        API --> Client : 200 { accessToken, user }\nSet-Cookie: refresh token (httpOnly)
+        Client --> Page : result
+        Page -> Session : signIn(user, token)
+        Page --> User : go to ?next= page or the portal's home
+      end
+    end
+  end
+end
+@enduml

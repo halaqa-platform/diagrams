@@ -1,0 +1,40 @@
+@startuml 12-teacher-application-status
+!include _style.iuml
+title Teacher checks their application status (status pass)
+
+actor Teacher
+box "Frontend (React)" #EEF4FB
+  participant "LoginPage\n/auth/login/teacher" as Login
+  participant "TeacherStatusPage\n/auth/teacher-status" as Status
+  participant "teacher/applicationStatus.ts" as Store
+  participant "api/client.ts" as Client
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+  participant "AuthEndpoints\nPOST /auth/login" as Auth
+  participant "TeacherApplicationEndpoints\nGET /teacher-applications/my-status" as API
+  participant "TeacherStatusPass /\nTeacherApplicationStatusReader" as Reader
+end box
+database "SQL Server" as DB
+
+Teacher -> Login : email + password
+Login -> Client : loginRequest(...)
+Client -> Auth : POST /api/v1/auth/login
+Auth -> DB : account locked, latest application Pending/Rejected
+Auth --> Client : 403 + application status + status pass (30 min)
+Login -> Store : save status + pass (this tab)
+Login --> Teacher : go to /auth/teacher-status
+
+loop on open, every 30 s while pending, on tab focus, on "Check again"
+  Status -> Client : myStatus(pass)
+  Client -> API : GET /teacher-applications/my-status\nX-Status-Pass: <pass>
+  API -> Reader : check pass, read application
+  alt pass missing / changed / expired
+    API --> Status : 401
+    Status --> Teacher : log in again
+  else ok
+    Reader -> DB : application status, reason, disciplines
+    API --> Status : 200 status view
+    Status --> Teacher : Pending / Rejected (reason, re-apply) /\nApproved → log in
+  end
+end
+@enduml

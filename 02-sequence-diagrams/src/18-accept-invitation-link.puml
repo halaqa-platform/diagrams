@@ -1,0 +1,52 @@
+@startuml 18-accept-invitation-link
+!include _style.iuml
+title Existing teacher accepts or declines an invitation from the email link
+
+actor Teacher
+participant "Email inbox" as Inbox
+box "Frontend (React)" #EEF4FB
+  participant "AcceptInvitationPage\n/invitation?token=" as Page
+  participant "LoginPage\n?next=/invitation?token=" as Login
+  participant "academy/invitationsApi.ts" as Client
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+  participant "AcademyInvitationEndpoints" as API
+  participant "AcademyInvitationService" as Service
+end box
+database "SQL Server" as DB
+
+Inbox -> Page : "Log in and accept" link
+alt signed out
+  Page --> Teacher : "Log in with the invited email"
+  Teacher -> Login : log in (see Login diagram)
+  Login --> Page : back to /invitation?token=...
+end
+Page --> Teacher : Accept / Decline buttons
+
+alt Accept
+  Teacher -> Page : Accept
+  Page -> Client : acceptInvitation(token)
+  Client -> API : POST /api/v1/academies/invitations/accept { token } (Bearer JWT)
+  API -> Service : AcceptAsync(userId, token)
+  group one transaction
+    Service -> DB : user's email confirmed?\npending Teacher invitation for this token + email?\nnot deactivated in that academy?
+    alt no
+      API --> Client : 404
+      Page --> Teacher : "This invitation can't be used"
+    else yes
+      Service -> DB : Status = Accepted
+      Service -> DB : INSERT Teachers (if missing)\n+ AcademyTeacherMemberships
+      API --> Client : 204
+      Page --> Teacher : "You joined the academy"
+    end
+  end
+else Decline
+  Teacher -> Page : Decline
+  Page -> Client : declineInvitation(token)
+  Client -> API : POST /api/v1/academies/invitations/decline { token }
+  API -> Service : DeclineAsync
+  Service -> DB : Status = Declined
+  API --> Client : 204 / 404
+  Page --> Teacher : "Invitation declined"
+end
+@enduml

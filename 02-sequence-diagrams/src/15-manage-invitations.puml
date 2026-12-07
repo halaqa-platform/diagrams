@@ -1,0 +1,53 @@
+@startuml 15-manage-invitations
+!include _style.iuml
+title List, resend and cancel pending invitations
+
+actor "Academy admin\n(or owner)" as Admin
+box "Frontend (React)" #EEF4FB
+  participant "InviteCard" as Card
+  participant "academy/invitationsApi.ts" as Client
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+  participant "AcademyInvitationEndpoints" as API
+  participant "AcademyInvitationService" as Service
+end box
+database "SQL Server" as DB
+participant "Email sender" as Mail
+
+Card -> Client : getAcademyProfile() → academyId
+Card -> Client : listInvitations(academyId)
+Client -> API : GET /academies/{id}/invitations
+API -> Service : ListPendingAsync
+Service -> DB : pending, not expired
+API --> Card : 200 [ { invitationId, email, role, createdAt, expiresAt } ]
+Card --> Admin : pending list
+
+alt Resend
+  Admin -> Card : Resend
+  Card -> Client : resendInvitation(academyId, invitationId)
+  Client -> API : POST .../invitations/{invId}/resend
+  API -> Service : ResendAsync
+  alt admin invitation and caller is not the owner
+    API --> Card : 403 owner_only
+  else not pending any more
+    API --> Card : 409
+  else ok
+    Service -> DB : new TokenHash + new CodeHash,\nnew expiry (old code stops working)
+    Service -> Mail : new email with the new code
+    API --> Card : 204
+    Card --> Admin : "A new code was sent"
+  end
+else Cancel
+  Admin -> Card : Cancel
+  Card -> Client : cancelInvitation(academyId, invitationId)
+  Client -> API : POST .../invitations/{invId}/cancel
+  API -> Service : CancelAsync
+  alt admin invitation and caller is not the owner
+    API --> Card : 403 owner_only
+  else ok
+    Service -> DB : Status = Cancelled
+    API --> Card : 204
+    Card --> Admin : removed from the list
+  end
+end
+@enduml

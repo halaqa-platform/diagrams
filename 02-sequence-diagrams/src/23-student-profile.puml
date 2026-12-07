@@ -1,0 +1,37 @@
+@startuml 23-student-profile
+!include _style.iuml
+title Student views and edits their profile
+
+actor Student
+box "Frontend (React)" #EEF4FB
+  participant "StudentProfilePage\n/student/profile" as Page
+  participant "profile/api.ts" as Client
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+  participant "StudentProfileEndpoints\n/students/me/profile" as API
+  participant "StudentProfileService" as Service
+end box
+database "SQL Server" as DB
+
+Student -> Page : open profile
+Page -> Client : getMyStudentProfile()
+Client -> API : GET /api/v1/students/me/profile (Bearer JWT)
+API -> API : user id from the token "sub" claim
+API -> Service : GetAsync(userId)
+Service -> DB : user + student row
+API --> Page : 200 profile / 404
+Student -> Page : edit fields
+Page -> Page : validate; warn about unsaved changes on leave
+Page -> Client : updateMyStudentProfile(input)
+Client -> API : PUT /api/v1/students/me/profile
+API -> Service : UpdateAsync(userId, input)
+alt invalid
+  API --> Page : 400 field errors
+else phone/username taken
+  API --> Page : 409
+else ok
+  Service -> DB : UPDATE user + student
+  API --> Page : 200 profile
+  Page --> Student : "Saved"
+end
+@enduml

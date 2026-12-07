@@ -1,0 +1,35 @@
+@startuml 21-transfer-ownership
+!include _style.iuml
+title Transfer academy ownership (API only, no screen yet)
+
+actor Owner
+participant "API client" as Client
+box "Backend (ASP.NET Core)" #FBF5EA
+  participant "AcademyOwnershipEndpoints\nPOST /academies/{id}/ownership/transfer" as API
+  participant "AcademyAccessService" as Service
+end box
+database "SQL Server" as DB
+
+Owner -> Client : choose another active admin
+Client -> API : POST /api/v1/academies/{id}/ownership/transfer { newOwnerUserId }
+API -> Service : TransferOwnershipAsync(academyId, caller, newOwner)
+Service -> DB : academy (approved), current owner,\nis the new owner an active admin?
+alt academy not found / caller not an admin
+  API --> Client : 404
+else caller is not the owner
+  API --> Client : 403
+else new owner is the caller or not an active admin
+  API --> Client : 400 invalid recipient
+else ok
+  group one transaction
+    Service -> DB : lock the academy row
+    Service -> DB : recheck recipient is still an active admin
+    Service -> DB : UPDATE Academies SET OwnerUserId = newOwner\nWHERE OwnerUserId = caller
+  end
+  alt someone changed it meanwhile
+    API --> Client : 409
+  else
+    API --> Client : 204 transferred
+  end
+end
+@enduml

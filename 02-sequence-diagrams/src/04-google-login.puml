@@ -1,0 +1,47 @@
+@startuml 04-google-login
+!include _style.iuml
+title Continue with Google
+
+actor User
+participant "Google Identity" as Google
+box "Frontend (React)" #EEF4FB
+  participant "LoginPage /\nGoogleSignupForm" as Page
+  participant "auth/session.ts" as Session
+  participant "api/client.ts" as Client
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+  participant "AuthEndpoints\nPOST /auth/google" as API
+  participant "AuthService" as Auth
+  participant "GoogleTokenValidator" as Validator
+end box
+database "SQL Server" as DB
+
+User -> Page : click "Continue with Google"
+Page -> Google : sign-in popup
+Google --> Page : ID token
+Page -> Client : googleLoginRequest({ idToken, portal })
+Client -> API : POST /api/v1/auth/google
+API -> Auth : GoogleLoginAsync
+Auth -> Validator : validate ID token
+alt invalid token or email not verified by Google
+  API --> Client : 401 invalid_google_token
+else valid
+  Auth -> DB : user linked to this Google account,\nor with this email?
+  alt existing account
+    Auth -> Auth : right portal? locked?
+  else new person (student portal only)
+    alt no date of birth / gender yet
+      API --> Client : 400 signup_details_required
+      Page --> User : GoogleSignupForm asks for\ndate of birth and gender
+      User -> Page : fill and send again
+      Page -> Client : googleLoginRequest({ idToken, dateOfBirth, gender })
+      Client -> API : POST /api/v1/auth/google
+    end
+    Auth -> DB : create Student user, link Google login
+  end
+  Auth -> DB : mark email confirmed; INSERT RefreshTokens
+  API --> Client : 200 { accessToken, user } + refresh cookie
+  Page -> Session : signIn(user, token)
+  Page --> User : portal home
+end
+@enduml

@@ -1,0 +1,23 @@
+' Shared look for every Halaqa sequence diagram.
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam defaultFontSize 13
+skinparam sequenceMessageAlign left
+skinparam responseMessageBelowArrow true
+skinparam maxMessageSize 260
+skinparam sequence {
+  ArrowColor #1F3A5F
+  LifeLineBorderColor #8A9BB0
+  ParticipantBorderColor #1F3A5F
+  ParticipantBackgroundColor #FFFFFF
+  ActorBorderColor #1F3A5F
+  ActorBackgroundColor #F4EAD5
+  GroupBorderColor #8A9BB0
+  GroupBackgroundColor #F7F7F7
+  BoxBorderColor #C9C9C9
+}
+skinparam note {
+  BackgroundColor #FFF8E1
+  BorderColor #C9A227
+}
+autonumber "<b>0."

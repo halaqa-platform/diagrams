@@ -1,0 +1,49 @@
+@startuml 13-review-teacher-application
+!include _style.iuml
+title System Admin reviews a teacher application
+
+actor "System Admin" as Admin
+box "Frontend (React)" #EEF4FB
+  participant "TeacherRequestsPage\n/system-admin/teacher-requests" as List
+  participant "TeacherRequestReviewPage" as Review
+  participant "teacher/reviewApi.ts" as Client
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+  participant "TeacherApplicationAdminEndpoints\n/admin/teacher-applications\n(SystemAdmin policy)" as API
+  participant "TeacherApplicationAttachmentEndpoints" as Files
+  participant "TeacherApplicationService" as Service
+end box
+database "SQL Server" as DB
+participant "Email sender" as Mail
+
+Admin -> List : filter by status / search
+List -> Client : listTeacherApplications(status, search)
+Client -> API : GET /admin/teacher-applications
+API -> Service : ListAsync
+Service -> DB : applications, newest first
+API --> List : 200 [ ... ]
+Admin -> Review : open application
+Review -> API : GET /admin/teacher-applications/{id}
+API --> Review : 200 details (disciplines, experience, files)
+opt open ID photo / certificate
+  Review -> Files : GET /teacher-applications/{id}/attachments/{attachmentId}
+  Files --> Review : file (applicant or System Admin only)
+end
+alt Approve
+  Review -> API : POST /admin/teacher-applications/{id}/approve
+  API -> Service : ApproveAsync
+  alt applicant email not verified
+    API --> Review : 409
+  else ok
+    Service -> DB : application Approved, create Teacher row\n+ disciplines, their Individual academy Approved,\nadd role Teacher, unlock the account
+    Service -> Mail : approval email
+    API --> Review : 200
+  end
+else Reject
+  Review -> API : POST /admin/teacher-applications/{id}/reject { reason }
+  API -> Service : RejectAsync
+  Service -> DB : application Rejected + reason
+  Service -> Mail : rejection email with reason
+  API --> Review : 200
+end
+@enduml

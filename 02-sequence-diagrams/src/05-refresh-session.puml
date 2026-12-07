@@ -1,0 +1,51 @@
+@startuml 05-refresh-session
+!include _style.iuml
+title Session refresh (expired access token)
+
+actor User
+box "Frontend (React)" #EEF4FB
+  participant "Any page" as Page
+  participant "api/client.ts" as Client
+  participant "auth/session.ts" as Session
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+  participant "Protected endpoint" as Endpoint
+  participant "AuthEndpoints\nPOST /auth/refresh" as API
+  participant "AuthService" as Auth
+end box
+database "SQL Server" as DB
+
+== App start / page reload ==
+Session -> API : POST /api/v1/auth/refresh (cookie sent by the browser)
+API -> Auth : RefreshAsync
+Auth --> API : new JWT + rotated cookie, or failure
+API --> Session : 200 { accessToken, user } / 401
+Session --> Page : status signedIn / signedOut
+
+== A request with an expired token ==
+User -> Page : action
+Page -> Client : api.get(...)
+Client -> Endpoint : request + Authorization: Bearer <old JWT>
+Endpoint --> Client : 401
+Client -> Session : renew(rejectedToken)
+note right of Session : all callers share one refresh
+Session -> API : POST /api/v1/auth/refresh (httpOnly cookie)
+API -> Auth : RefreshAsync
+Auth -> DB : find token by hash
+alt unknown, expired, user locked
+  API --> Session : 401
+  Session --> Client : null (signed out)
+  Client --> Page : ApiError 401
+  Page --> User : go to login
+else token already replaced (reuse → stolen?)
+  Auth -> DB : revoke the whole token family
+  API --> Session : 401
+else valid
+  Auth -> DB : revoke old token, INSERT new one linked to it
+  API --> Session : 200 { accessToken } + new cookie
+  Session --> Client : new token
+  Client -> Endpoint : same request again with new JWT
+  Endpoint --> Client : 200
+  Client --> Page : data
+end
+@enduml

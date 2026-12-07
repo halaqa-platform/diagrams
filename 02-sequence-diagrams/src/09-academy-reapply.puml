@@ -1,0 +1,38 @@
+@startuml 09-academy-reapply
+!include _style.iuml
+title Rejected academy applies again
+
+actor Owner
+box "Frontend (React)" #EEF4FB
+  participant "AcademyRequestPage" as Page
+  participant "academy/api.ts" as Client
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+  participant "AcademyRequestEndpoints" as API
+  participant "AcademyRequestService" as Service
+  participant "UserManager" as Identity
+end box
+database "SQL Server" as DB
+
+Owner -> Page : fill both steps again,\nsame owner email + password
+Page -> Client : submitAcademyRequest(...)
+Client -> API : POST /api/v1/academy-requests
+API -> Service : RegisterAsync
+Service -> DB : owner email belongs to an academy admin\nwhose academy was Rejected?
+alt no (email used by someone else)
+  API --> Client : 409 email_taken
+else yes
+  Service -> Identity : CheckPasswordAsync(owner, password)
+  alt wrong password
+    API --> Client : 409 email_taken
+  else right password
+    group one transaction
+      Service -> DB : update owner's basic info
+      Service -> DB : update academy details,\nreplace its disciplines, status Pending
+      Service -> DB : INSERT new AcademyRequest (Pending)
+    end
+    API --> Client : 201
+    Page --> Owner : "Request sent"
+  end
+end
+@enduml

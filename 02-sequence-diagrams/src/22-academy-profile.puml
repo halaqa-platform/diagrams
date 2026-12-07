@@ -1,0 +1,51 @@
+@startuml 22-academy-profile
+!include _style.iuml
+title Academy profile: own view, edit, public page
+
+actor "Academy admin" as Admin
+actor Visitor
+box "Frontend (React)" #EEF4FB
+  participant "AcademyProfilePage\n/academy-admin" as Page
+  participant "AcademyPublicPage\n/academies/:id" as Public
+  participant "academy/profileApi.ts" as Client
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+  participant "AcademyProfileEndpoints" as API
+  participant "AcademyProfileService" as Service
+end box
+database "SQL Server" as DB
+
+== Own profile ==
+Admin -> Page : open
+Page -> Client : getAcademyProfile()
+Client -> API : GET /academies/me/profile (AcademyAdmin policy)
+API -> Service : GetOwnAsync(userId)
+Service -> DB : academy + disciplines
+API --> Page : 200 profile
+Page --> Admin : name, email, mode, disciplines
+
+== Edit ==
+Admin -> Page : Edit profile → change fields, tick disciplines
+Page -> Page : validate (location needed for Offline/Hybrid)
+Page -> Client : updateAcademyProfile(id, input)
+Client -> API : PUT /academies/{id}/profile
+API -> Service : UpdateAsync
+alt not a member
+  API --> Client : 404
+else invalid
+  API --> Client : 400 field errors
+else ok
+  Service -> DB : update academy, sync AcademyDisciplines
+  API --> Client : 200 updated profile
+  Page --> Admin : "Saved"
+end
+
+== Public page ==
+Visitor -> Public : open /academies/{id}
+Public -> Client : getPublicAcademyProfile(id)
+Client -> API : GET /academies/{id} (no token)
+API -> Service : GetPublicAsync
+Service -> DB : approved academy only
+API --> Public : 200 (no email, no phone) / 404
+Public --> Visitor : academy page
+@enduml

@@ -1,0 +1,57 @@
+@startuml 20-grant-admin-and-deactivate
+!include _style.iuml
+title Grant admin by email / deactivate a member (API only, no screen yet)
+
+actor "Owner / admin" as Caller
+participant "API client" as Client
+box "Backend (ASP.NET Core)" #FBF5EA
+  participant "AcademyMemberEndpoints" as API
+  participant "AcademyMemberService" as Service
+  participant "AcademyAccessService" as Access
+  participant "UserManager" as Identity
+end box
+database "SQL Server" as DB
+
+== Grant admin (owner only) ==
+Caller -> Client : grant admin to email
+Client -> API : POST /academies/{id}/members/admins { email }
+API -> Service : GrantAdminAsync
+Service -> Access : admin of approved academy? owner?
+alt not admin
+  API --> Client : 404
+else not owner
+  API --> Client : 403
+else owner
+  group one transaction
+    Service -> DB : user with that email, email confirmed?
+    alt no such user
+      API --> Client : 404
+    else admin of another academy
+      API --> Client : 409
+    else ok
+      Service -> DB : INSERT AcademyAdmins
+      Service -> Identity : add role AcademyAdmin
+      API --> Client : 204
+    end
+  end
+end
+
+== Deactivate ==
+Caller -> Client : deactivate member
+Client -> API : POST /academies/{id}/members/{userId}/deactivate { role }
+API -> Service : DeactivateAsync
+alt role = Teacher (any admin)
+  Service -> DB : membership.DeactivatedAt = now
+  API --> Client : 204 / 404
+else role = Admin (owner only)
+  Service -> Access : IsOwnerAsync
+  alt not owner
+    API --> Client : 403
+  else target is the owner
+    API --> Client : 409 owner protected
+  else ok
+    Service -> DB : lock academy, admin.DeactivatedAt = now
+    API --> Client : 204
+  end
+end
+@enduml
