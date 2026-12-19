@@ -9,10 +9,12 @@ skinparam state {
 }
 skinparam ArrowColor #344054
 skinparam dpi 160
-title Subscription
-[*] --> Active : confirmed payment
-Active --> PastDue : deadline passes unpaid / alert provider
-PastDue --> Active : confirmed payment
-Active --> Cancelled : cancel
-PastDue --> Cancelled : cancel
+title Subscription (monthly pricing)
+[*] --> Active : first monthly payment succeeds
+Active --> Active : monthly payment succeeds /\nmove the due date one month
+Active --> PastDue : due date passes unpaid (hourly job) /\nnotify the academy admin and the student
+PastDue --> Active : payment succeeds / next due date
+Active --> Cancelled : paid period ends after the student\nswitched pricing or withdrew
+PastDue --> Cancelled : student withdraws or is removed
+note bottom of PastDue : No automatic access block;\nthe academy admin decides.
 @enduml

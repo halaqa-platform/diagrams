@@ -10,8 +10,11 @@ skinparam state {
 skinparam ArrowColor #344054
 skinparam dpi 160
 title Payment
-[*] --> Pending : hosted checkout
-Pending --> Succeeded : verified webhook
-Pending --> Failed : gateway failure
-Succeeded --> Refunded : gateway reports refund
+[*] --> Pending : student starts checkout\n(redirect to the gateway)
+Pending --> Succeeded : webhook: succeeded [signature valid]
+Pending --> Failed : webhook: failed [signature valid]
+Succeeded --> Refunded : webhook: refunded [signature valid]
+Failed --> [*]
+Refunded --> [*]
+note bottom of Pending : Coming back from the gateway proves nothing;\nonly the webhook changes the status. Each\ngateway event is handled once.
 @enduml

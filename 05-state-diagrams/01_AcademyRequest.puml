@@ -9,10 +9,11 @@ skinparam state {
 }
 skinparam ArrowColor #344054
 skinparam dpi 160
-title Academy request approval
-[*] --> Pending : submit registration or eligible\nresubmission / create request
-Pending --> Approved : approve [system admin, pending, positive\nreviewer ID] / store reviewer and time,\nclear reason
-Pending --> Rejected : reject [system admin, pending, positive\nreviewer ID, reason at most 500 chars] /\nstore review metadata and reason
+title Academy request
+[*] --> Pending : academy registers, or a rejected\nacademy applies again (new request row)
+Pending --> Approved : system admin approves\n[owner's email verified] / save reviewer and time
+Pending --> Rejected : system admin rejects\n[reason, at most 500 characters] /\nsave reviewer, time and reason
 Approved --> [*]
 Rejected --> [*]
+note bottom of Rejected : The rejected row is kept as history;\napplying again creates a new request.
 @enduml
