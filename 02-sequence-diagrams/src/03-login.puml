@@ -26,7 +26,10 @@ alt no such user
 else user found
   Auth -> Identity : IsLockedOutAsync
   alt locked (e.g. academy waiting for approval,\nteacher application pending/rejected)
-    Auth -> Identity : CheckPasswordAsync
+    Auth -> Identity : CheckPasswordAsync, role matches this portal?
+    alt wrong password or wrong portal
+      API --> Client : 401 invalid_credentials
+    end
     Auth -> DB : latest academy request / teacher application
     Auth --> API : review status (pending / rejected + reason)
     API --> Client : 403 with status details\n(teachers also get a status pass)
@@ -34,12 +37,12 @@ else user found
   else not locked
     Auth -> Identity : CheckPasswordAsync
     alt wrong password
-      Auth -> Identity : AccessFailedAsync (count failures)
+      Auth -> Identity : AccessFailedAsync (count failures,\ntoo many → 403 locked_out)
       API --> Client : 401 invalid_credentials
     else right password
       Auth -> Auth : role matches this portal?
       alt wrong portal
-        API --> Client : 403 wrong_portal
+        API --> Client : 401 invalid_credentials\n(same answer, so the role is not revealed)
       else email not verified
         API --> Client : 403 email_not_confirmed
       else all good

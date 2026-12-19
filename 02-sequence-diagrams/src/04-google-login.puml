@@ -28,14 +28,22 @@ alt invalid token or email not verified by Google
 else valid
   Auth -> DB : user linked to this Google account,\nor with this email?
   alt existing account
-    Auth -> Auth : right portal? locked?
-  else new person (student portal only)
+    Auth -> Auth : right portal? (else 401 invalid_credentials)
+    opt locked (waiting for review / rejected)
+      API --> Client : 403 with the review status
+    end
+  else new person
+    opt not the student portal
+      API --> Client : 401 invalid_credentials
+    end
     alt no date of birth / gender yet
-      API --> Client : 400 signup_details_required
+      API --> Client : 403 signup_details_required
       Page --> User : GoogleSignupForm asks for\ndate of birth and gender
       User -> Page : fill and send again
       Page -> Client : googleLoginRequest({ idToken, dateOfBirth, gender })
       Client -> API : POST /api/v1/auth/google
+    else under 15
+      API --> Client : 403 too_young
     end
     Auth -> DB : create Student user, link Google login
   end

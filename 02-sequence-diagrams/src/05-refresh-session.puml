@@ -33,12 +33,12 @@ Session -> API : POST /api/v1/auth/refresh (httpOnly cookie)
 API -> Auth : RefreshAsync
 Auth -> DB : find token by hash
 alt unknown, expired, user locked
-  API --> Session : 401
+  API --> Session : 401 + delete cookie
   Session --> Client : null (signed out)
   Client --> Page : ApiError 401
   Page --> User : go to login
 else token already replaced (reuse → stolen?)
-  Auth -> DB : revoke the whole token family
+  Auth -> DB : revoke every refresh token of the user\n(logged out on all devices)
   API --> Session : 401
 else valid
   Auth -> DB : revoke old token, INSERT new one linked to it

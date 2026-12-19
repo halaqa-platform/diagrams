@@ -40,7 +40,9 @@ alt Approve
   Admin -> Review : Approve
   Review -> API : POST /admin/academy-requests/{id}/approve
   API -> Service : ApproveAsync
-  alt owner email not verified
+  alt request not pending
+    API --> Review : 409 already reviewed
+  else owner email not verified
     API --> Review : 409 email_not_verified
   else ok
     Service -> DB : request Approved, academy Approved,\nOwnerUserId = owner, unlock owner account
@@ -52,8 +54,12 @@ else Reject
   Admin -> Review : Reject + reason
   Review -> API : POST /admin/academy-requests/{id}/reject { reason }
   API -> Service : RejectAsync
-  Service -> DB : request + academy Rejected, save reason
-  Service -> Mail : "rejected" with reason
-  API --> Review : 200
+  alt request not pending
+    API --> Review : 409 already reviewed
+  else pending
+    Service -> DB : request + academy Rejected, save reason
+    Service -> Mail : "rejected" with reason
+    API --> Review : 200
+  end
 end
 @enduml
