@@ -1,0 +1,34 @@
+@startuml 61-release-grades
+!include _style.iuml
+title Release grades and quiz results
+caption ERD v5.6 / GR4 | Proposed workflow
+actor "Teacher" as u
+box "Frontend (React)" #EEF4FB
+participant "Assessment / grade screen" as f
+participant "API client" as c
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+participant "API endpoint" as a
+participant "Grade service" as s
+end box
+database "Grades / release records" as d
+u -> f : Select grades to release
+f -> c : Submit release action
+c -> a : Submit release action
+a -> s : Evaluate release readiness
+s -> d : Load grades and pending manual marks
+d --> s : Grade readiness
+alt Ready to release
+s -> d : Mark selected results released
+d --> s : Release saved
+s --> a : Return release result
+a --> c : Return success
+c --> f : Return response
+f --> u : Show released status
+else Marks still pending
+s --> a : Return pending items
+a --> c : Return explanation
+c --> f : Return response
+f --> u : Show what needs grading
+end
+@enduml

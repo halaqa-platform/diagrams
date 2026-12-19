@@ -1,0 +1,33 @@
+@startuml 72-role-dashboard-summary
+!include _style.iuml
+title Load the role dashboard summary
+caption SRS §3.1.11 | Proposed workflow
+actor "User" as u
+box "Frontend (React)" #EEF4FB
+participant "Profile / dashboard screen" as f
+participant "API client" as c
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+participant "API endpoint" as a
+participant "Dashboard service" as s
+end box
+database "Dashboard source records" as d
+u -> f : Open dashboard
+f -> c : Request dashboard summary
+c -> a : Request dashboard summary
+a -> s : Select summary for current role
+s -> d : Read relevant profile and activity totals
+d --> s : Summary data
+alt Data available
+s -> s : Assemble dashboard sections
+s --> a : Return summary
+a --> c : Return dashboard data
+c --> f : Return response
+f --> u : Render summary cards
+else No activity yet
+s --> a : Return empty summary
+a --> c : Return empty state
+c --> f : Return response
+f --> u : Show getting-started view
+end
+@enduml

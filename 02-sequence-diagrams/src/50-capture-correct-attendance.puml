@@ -1,0 +1,44 @@
+@startuml 50-capture-correct-attendance
+!include _style.iuml
+title Capture and correct attendance
+caption SRS §3.1.4 | Proposed workflow
+actor "Teacher" as u
+box "Frontend (React)" #EEF4FB
+participant "Session screen" as f
+participant "API client" as c
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+participant "API endpoint" as a
+participant "Attendance service" as s
+end box
+database "Sessions / attendance" as d
+participant "Session provider" as p
+p -> s : Send student join event
+s -> d : Match event to live enrollment
+d --> s : Enrollment and session
+alt Eligible enrollment
+s -> d : Record observed attendance
+d --> s : Attendance saved
+else No matching enrollment
+s -> s : Ignore unmatched event
+end
+u -> f : Open attendance and submit correction
+f -> c : Send corrected attendance status
+c -> a : Send corrected attendance status
+a -> s : Process correction
+s -> d : Load session and teacher assignment
+d --> s : Teaching scope and attendance
+alt Teacher can correct this session
+s -> d : Save present, absent, late or excused
+d --> s : Saved status
+s --> a : Updated attendance
+a --> c : Return updated row
+c --> f : Return response
+f --> u : Display correction
+else Correction unavailable
+s --> a : Return error
+a --> c : Return failure
+c --> f : Return response
+f --> u : Show message
+end
+@enduml

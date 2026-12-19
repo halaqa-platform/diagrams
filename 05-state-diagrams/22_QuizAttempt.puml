@@ -1,4 +1,4 @@
-@startuml
+@startuml 22_QuizAttempt
 skinparam backgroundColor white
 skinparam shadowing false
 skinparam defaultFontName Arial
@@ -8,9 +8,12 @@ skinparam state {
  FontColor #172033
 }
 skinparam ArrowColor #344054
-skinparam dpi 160
-title Quiz Attempt
-[*] --> InProgress : begin
-InProgress --> Submitted : submit
-Submitted --> Graded : score answers
+title Quiz attempt
+caption SRS §3.1.8 | QZ5, GR4 | proposed
+[*] --> InProgress : Student starts an available attempt
+InProgress --> Submitted : Student submits answers
+Submitted --> Graded : Automatic scoring or teacher marks complete
+Submitted --> Submitted : Short answers await marking
+Graded --> [*]
+note right of Graded : Result visibility depends on grade release
 @enduml

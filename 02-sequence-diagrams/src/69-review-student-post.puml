@@ -1,0 +1,41 @@
+@startuml 69-review-student-post
+!include _style.iuml
+title Submit and review a student post
+caption SRS §3.1.10 / FD4 | Proposed workflow
+actor "Student" as u
+box "Frontend (React)" #EEF4FB
+participant "Feed screen" as f
+participant "API client" as c
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+participant "API endpoint" as a
+participant "Feed service" as s
+end box
+database "Feed posts" as d
+participant "Teacher" as p
+participant "Background jobs / notifications" as w
+u -> f : Compose student post
+f -> c : Submit for review
+c -> a : Submit for review
+a -> s : Validate post
+s -> d : Save pending post
+d --> s : Pending post ID
+s --> a : Return pending status
+a --> c : Return submission result
+c --> f : Return response
+f --> u : Show awaiting review
+p -> f : Teacher opens review queue
+f -> c : Submit approve or reject decision
+c -> a : Submit approve or reject decision
+a -> s : Process review decision
+alt Approved
+s -> d : Mark post published
+else Rejected
+s -> d : Mark post rejected
+end
+d --> s : Decision saved
+s -> w : Notify student of decision
+s --> a : Return review outcome
+a --> c : Update review queue
+c --> f : Return response
+@enduml

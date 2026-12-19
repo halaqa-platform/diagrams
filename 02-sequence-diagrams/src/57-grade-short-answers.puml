@@ -1,0 +1,41 @@
+@startuml 57-grade-short-answers
+!include _style.iuml
+title Teacher grades short answers
+caption SRS §3.1.8, §3.1.14 | Proposed workflow
+actor "Teacher" as u
+box "Frontend (React)" #EEF4FB
+participant "Assessment / grade screen" as f
+participant "API client" as c
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+participant "API endpoint" as a
+participant "Quiz grading service" as s
+end box
+database "Quiz attempts / grades" as d
+u -> f : Open answers awaiting grading
+f -> c : Request submitted attempts
+c -> a : Request submitted attempts
+a -> s : Load pending answers
+s -> d : Read answers and maximum scores
+d --> s : Submitted answers
+s --> a : Return grading list
+a --> c : Show answers
+c --> f : Return response
+u -> f : Enter marks and feedback
+f -> c : Submit marks
+c -> a : Submit marks
+a -> s : Validate marks
+alt Valid marks
+s -> d : Save marks and recalculate attempt total
+d --> s : Updated attempt
+s --> a : Return graded status
+a --> c : Return result
+c --> f : Return response
+f --> u : Show saved grade
+else Invalid marks
+s --> a : Return validation errors
+a --> c : Return errors
+c --> f : Return response
+f --> u : Show fields to correct
+end
+@enduml

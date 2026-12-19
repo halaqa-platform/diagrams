@@ -1,0 +1,32 @@
+@startuml 71-profile-section-visibility
+!include _style.iuml
+title View profile sections by visibility
+caption SRS §3.1.11 | Proposed workflow
+actor "Viewer" as u
+box "Frontend (React)" #EEF4FB
+participant "Profile / dashboard screen" as f
+participant "API client" as c
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+participant "API endpoint" as a
+participant "Profile service" as s
+end box
+database "Profile records" as d
+u -> f : Open profile
+f -> c : Request profile sections
+c -> a : Request profile sections
+a -> s : Load requested profile view
+s -> d : Read profile and section visibility settings
+d --> s : Profile data and settings
+alt Section visible to viewer
+s --> a : Return visible sections
+a --> c : Return profile view
+c --> f : Return response
+f --> u : Display available sections
+else Section unavailable
+s --> a : Omit unavailable sections
+a --> c : Return limited view
+c --> f : Return response
+f --> u : Display available information
+end
+@enduml

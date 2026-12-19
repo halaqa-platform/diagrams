@@ -1,0 +1,41 @@
+@startuml 68-share-certificate-post
+!include _style.iuml
+title Share an eligible certificate in the feed
+caption SRS §3.1.10 / FD5 | Proposed workflow
+actor "Academy Admin" as u
+box "Frontend (React)" #EEF4FB
+participant "Feed screen" as f
+participant "API client" as c
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+participant "API endpoint" as a
+participant "Feed service" as s
+end box
+database "Certificates / feed posts" as d
+participant "Background jobs / notifications" as w
+w -> u : Notify academy of issued certificate
+u -> f : Open certificate notification
+f -> c : Request shareable certificate details
+c -> a : Request shareable certificate details
+a -> s : Load certificate visibility
+s -> d : Read certificate and sharing setting
+d --> s : Certificate details
+alt Academy sharing permitted
+s --> a : Return share option
+a --> c : Display optional share action
+c --> f : Return response
+u -> f : Choose Share to feed
+f -> c : Submit share action
+c -> a : Submit share action
+a -> s : Publish certificate post
+s -> d : Save feed post linked to certificate
+d --> s : Post saved
+s --> a : Return published post
+a --> c : Show shared post
+c --> f : Return response
+else Private or not eligible
+s --> a : Return no share option
+a --> c : Hide share action
+c --> f : Return response
+end
+@enduml

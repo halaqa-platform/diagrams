@@ -1,0 +1,25 @@
+@startuml 65-award-badges
+!include _style.iuml
+title Automatically check badge eligibility
+caption SRS §3.1.9 / BD1, BD4 | Proposed workflow
+actor "Activity event" as u
+box "Backend (ASP.NET Core)" #FBF5EA
+participant "Badge service" as s
+end box
+database "Badge rules / awards" as d
+participant "Background jobs / notifications" as w
+u -> s : Report completed activity
+s -> d : Load badge rules and prior awards
+d --> s : Rules, activity and awards
+loop Each matching badge rule
+s -> s : Evaluate achievement condition
+alt Rule met and award absent
+s -> d : Create badge award
+d --> s : Award saved
+s -> w : Request student notification
+else Rule not met or already awarded
+s -> s : Skip award
+end
+end
+s --> u : Return evaluation result
+@enduml

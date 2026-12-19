@@ -1,0 +1,35 @@
+@startuml 51-watch-session-recording
+!include _style.iuml
+title Watch an authorized recording
+caption ERD v5.6 / SRS §3.1.4 | Proposed; enrollment-period rule needs confirmation
+actor "Student" as u
+box "Frontend (React)" #EEF4FB
+participant "Session screen" as f
+participant "API client" as c
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+participant "API endpoint" as a
+participant "Recording service" as s
+end box
+database "Recordings / enrollments" as d
+participant "Recording provider" as p
+u -> f : Select a session recording
+f -> c : Request playback
+c -> a : Request playback
+a -> s : Resolve recording access
+s -> d : Load published recording and enrollment period
+d --> s : Recording and enrollment details
+alt Replay access or live period covers session
+s -> p : Request playback location
+p --> s : Playback details
+s --> a : Return playback details
+a --> c : Return available recording
+c --> f : Return response
+f --> u : Start playback
+else Access not available
+s --> a : Return unavailable result
+a --> c : Return error
+c --> f : Return response
+f --> u : Explain recording unavailable
+end
+@enduml

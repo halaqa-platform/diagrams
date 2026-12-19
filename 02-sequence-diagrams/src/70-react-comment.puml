@@ -1,0 +1,36 @@
+@startuml 70-react-comment
+!include _style.iuml
+title React or comment on a post
+caption ERD v5.6 / FD3 | Proposed workflow
+actor "User" as u
+box "Frontend (React)" #EEF4FB
+participant "Feed screen" as f
+participant "API client" as c
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+participant "API endpoint" as a
+participant "Feed service" as s
+end box
+database "Posts / reactions / comments" as d
+u -> f : Open published post
+alt React
+u -> f : Choose reaction
+f -> c : Submit reaction
+c -> a : Submit reaction
+a -> s : Apply reaction
+s -> d : Find existing user reaction
+d --> s : Existing reaction or none
+s -> d : Insert or update single reaction
+else Comment
+u -> f : Write comment
+f -> c : Submit comment
+c -> a : Submit comment
+a -> s : Validate comment
+s -> d : Save comment under post
+end
+d --> s : Updated interaction data
+s --> a : Return updated counts or comment
+a --> c : Refresh post
+c --> f : Return response
+f --> u : Display updated interaction
+@enduml

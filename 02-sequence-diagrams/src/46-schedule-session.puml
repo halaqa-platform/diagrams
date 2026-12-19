@@ -1,0 +1,37 @@
+@startuml 46-schedule-session
+!include _style.iuml
+title Schedule, reschedule or cancel a session
+caption SRS §3.1.4 | Proposed workflow
+actor "Teacher" as u
+box "Frontend (React)" #EEF4FB
+participant "Session screen" as f
+participant "API client" as c
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+participant "API endpoint" as a
+participant "Session service" as s
+end box
+database "Sessions / enrollments" as d
+participant "Background jobs / notifications" as w
+u -> f : Choose session and scheduling action
+f -> c : Submit schedule change
+c -> a : Submit schedule change
+a -> s : Validate requested action
+s -> d : Load session and related enrollments
+d --> s : Current session and participants
+alt Change allowed
+s -> d : Save new time or cancelled status
+d --> s : Saved
+s -> w : Request participant notifications
+w --> s : Notification request accepted
+s --> a : Updated session
+a --> c : Return updated details
+c --> f : Return response
+f --> u : Refresh schedule
+else Change rejected
+s --> a : Return reason without saving
+a --> c : Return failure
+c --> f : Return response
+f --> u : Show explanation
+end
+@enduml

@@ -1,0 +1,33 @@
+@startuml UC-06-teacher-halaqat
+left to right direction
+skinparam shadowing false
+title Teacher halaqat and sessions
+caption SRS | proposed actor view
+actor "Teacher" as a0
+actor "Academy Admin" as a1
+actor "Session provider" as a2
+rectangle Halaqa {
+  usecase "Create Halaqa proposal" as u0
+  usecase "Review Halaqa proposal" as u1
+  usecase "Upload Halaqa materials" as u2
+  usecase "Decide join requests" as u3
+  usecase "Schedule or cancel session" as u4
+  usecase "Host live session" as u5
+  usecase "Record and correct attendance" as u6
+  usecase "Record Quran progress" as u7
+  usecase "Access session recordings" as u8
+  usecase "Launch live quiz" as u9
+}
+a0 --> u0
+a1 --> u1
+a0 --> u2
+a0 --> u3
+a0 --> u4
+a0 --> u5
+a2 --> u5
+a0 --> u6
+a0 --> u7
+a0 --> u8
+a2 --> u8
+a0 --> u9
+@enduml

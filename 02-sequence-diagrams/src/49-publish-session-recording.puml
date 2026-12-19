@@ -1,0 +1,29 @@
+@startuml 49-publish-session-recording
+!include _style.iuml
+title Fetch and publish a session recording
+caption SRS §3.1.4 | Proposed workflow
+actor "Session completion event" as u
+box "Backend (ASP.NET Core)" #FBF5EA
+participant "Recording service" as s
+end box
+database "Recording records" as d
+participant "Session provider" as p
+participant "Background jobs / notifications" as w
+u -> s : Signal session completion
+s -> d : Create processing record
+d --> s : Recording reference
+s -> p : Request recording for session
+alt Recording ready
+p --> s : Recording location and metadata
+s -> d : Save reference and publication details
+d --> s : Saved
+s --> u : Report published recording
+else Recording still processing
+p --> s : Not ready
+s -> w : Schedule another retrieval
+else Provider failure
+p --> s : Retrieval failed
+s -> d : Record failure for follow-up
+s --> u : Report failure
+end
+@enduml

@@ -1,0 +1,43 @@
+@startuml 48-join-live-session
+!include _style.iuml
+title Join a live session
+caption SRS §3.1.4 | Proposed workflow
+actor "Student" as u
+box "Frontend (React)" #EEF4FB
+participant "Session screen" as f
+participant "API client" as c
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+participant "API endpoint" as a
+participant "Session service" as s
+end box
+database "Sessions / enrollments" as d
+participant "Session provider" as p
+u -> f : Select Join session
+f -> c : Request live session access
+c -> a : Request live session access
+a -> s : Evaluate join request
+s -> d : Load session and enrollment
+d --> s : Session status and enrollment period
+alt Eligible and join window open
+s -> p : Request meeting join details
+alt Provider available
+p --> s : Meeting access details
+s --> a : Join details
+a --> c : Return join details
+c --> f : Return response
+f --> u : Open meeting
+else Provider unavailable
+p --> s : Provider error
+s --> a : Join unavailable
+a --> c : Return error
+c --> f : Return response
+f --> u : Show retry message
+end
+else Not eligible or outside window
+s --> a : No meeting details
+a --> c : Return unavailable response
+c --> f : Return response
+f --> u : Explain why joining is unavailable
+end
+@enduml

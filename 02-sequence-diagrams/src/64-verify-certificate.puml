@@ -1,0 +1,32 @@
+@startuml 64-verify-certificate
+!include _style.iuml
+title Verify a certificate using its code
+caption SRS §3.1.9 | Proposed workflow
+actor "Visitor" as u
+box "Frontend (React)" #EEF4FB
+participant "Certificate / badge screen" as f
+participant "API client" as c
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+participant "API endpoint" as a
+participant "Certificate service" as s
+end box
+database "Certificates" as d
+u -> f : Enter certificate code
+f -> c : Request certificate verification
+c -> a : Request certificate verification
+a -> s : Look up code
+s -> d : Find issued certificate by code
+d --> s : Matching record or no match
+alt Valid and not revoked
+s --> a : Return verification details
+a --> c : Return valid result
+c --> f : Return response
+f --> u : Display certificate verification
+else Unknown or revoked
+s --> a : Return invalid or revoked result
+a --> c : Return result
+c --> f : Return response
+f --> u : Display verification outcome
+end
+@enduml

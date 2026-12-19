@@ -1,0 +1,40 @@
+@startuml 59-monthly-report-pdf
+!include _style.iuml
+title Generate monthly report and export PDF
+caption SRS §3.1.8, §3.1.14 | Proposed workflow
+actor "Teacher" as u
+box "Frontend (React)" #EEF4FB
+participant "Assessment / grade screen" as f
+participant "API client" as c
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+participant "API endpoint" as a
+participant "Report service" as s
+end box
+database "Grades / attendance" as d
+u -> f : Select class and month
+f -> c : Request monthly report
+c -> a : Request monthly report
+a -> s : Build report for selected period
+s -> d : Read attendance and released grades
+d --> s : Report data
+alt Data available
+s -> s : Calculate monthly totals
+s --> a : Return report preview
+a --> c : Display report
+c --> f : Return response
+u -> f : Select Export PDF
+f -> c : Request PDF export
+c -> a : Request PDF export
+a -> s : Render report as PDF
+s --> a : Return PDF file
+a --> c : Deliver file
+c --> f : Return response
+f --> u : Download report
+else No matching data
+s --> a : Return empty report status
+a --> c : Return status
+c --> f : Return response
+f --> u : Show empty report
+end
+@enduml

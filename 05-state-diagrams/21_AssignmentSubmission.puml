@@ -1,4 +1,4 @@
-@startuml
+@startuml 21_AssignmentSubmission
 skinparam backgroundColor white
 skinparam shadowing false
 skinparam defaultFontName Arial
@@ -8,8 +8,10 @@ skinparam state {
  FontColor #172033
 }
 skinparam ArrowColor #344054
-skinparam dpi 160
-title Assignment Submission
-[*] --> Submitted : student submits
-Submitted --> Graded : authorized assessor records grade
+title Assignment submission
+caption SRS §3.1.3, §3.1.8 | AS5, GR5 | proposed
+[*] --> Submitted : Student submits work
+Submitted --> Graded : Teacher records score and feedback
+note right of Submitted : Late is calculated using due date and submission time
+note right of Graded : Resubmission creates a new row; prior grade is retained
 @enduml

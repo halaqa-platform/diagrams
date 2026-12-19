@@ -1,4 +1,4 @@
-@startuml
+@startuml 25_FeedPost
 skinparam backgroundColor white
 skinparam shadowing false
 skinparam defaultFontName Arial
@@ -8,11 +8,14 @@ skinparam state {
  FontColor #172033
 }
 skinparam ArrowColor #344054
-skinparam dpi 160
-title Feed Post
-[*] --> Pending : student submits
-[*] --> Published : authorized teacher or academy posts
-Pending --> Published : teacher approves
-Pending --> Rejected : teacher rejects
-Published --> Removed : authorized moderation
+title Feed post
+caption SRS §3.1.10 | FD4, FD5 | proposed
+[*] --> Pending : Student submits post
+[*] --> Published : Teacher or academy publishes post
+Pending --> Published : Teacher approves
+Pending --> Rejected : Teacher rejects
+Published --> Removed : Authorized moderation
+Rejected --> [*]
+note right of Rejected : Rejected student post cannot be edited
+note right of Published : Certificate sharing is an optional academy action
 @enduml

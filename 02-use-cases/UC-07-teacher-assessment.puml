@@ -1,0 +1,31 @@
+@startuml UC-07-teacher-assessment
+left to right direction
+skinparam shadowing false
+title Teacher assessment and oversight
+caption SRS | proposed actor view
+actor "Teacher" as a0
+actor "Academy Admin" as a1
+actor "Student" as a2
+rectangle Halaqa {
+  usecase "Create session assignment" as u0
+  usecase "Grade submissions" as u1
+  usecase "Create and publish quiz" as u2
+  usecase "Grade short answers" as u3
+  usecase "Release grades" as u4
+  usecase "View released grades" as u5
+  usecase "Generate monthly report" as u6
+  usecase "Request certificate" as u7
+  usecase "Approve certificate" as u8
+  usecase "Review student posts" as u9
+}
+a0 --> u0
+a0 --> u1
+a0 --> u2
+a0 --> u3
+a0 --> u4
+a2 --> u5
+a0 --> u6
+a0 --> u7
+a1 --> u8
+a0 --> u9
+@enduml

@@ -1,0 +1,25 @@
+@startuml 47-session-reminders
+!include _style.iuml
+title Send upcoming session reminders
+caption SRS §3.1.4 | Proposed workflow
+actor "Scheduled job" as u
+box "Backend (ASP.NET Core)" #FBF5EA
+participant "Session service" as s
+end box
+database "Sessions / notifications" as d
+participant "Background jobs / notifications" as w
+u -> s : Start reminder run
+s -> d : Find upcoming sessions and live enrollments
+d --> s : Sessions and recipients
+loop Each eligible recipient
+s -> d : Check reminder preference and prior reminder
+d --> s : Preference and reminder state
+alt Reminder due
+s -> w : Queue reminder
+w -> d : Save notification delivery result
+else Already sent or opted out
+s -> s : Skip reminder
+end
+end
+s --> u : Return run summary
+@enduml

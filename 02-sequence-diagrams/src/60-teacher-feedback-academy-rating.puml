@@ -1,0 +1,37 @@
+@startuml 60-teacher-feedback-academy-rating
+!include _style.iuml
+title Write teacher feedback or rate an academy
+caption SRS §3.1.8, §3.1.14 / RT1 | Proposed workflow
+actor "Student" as u
+box "Frontend (React)" #EEF4FB
+participant "Assessment / grade screen" as f
+participant "API client" as c
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+participant "API endpoint" as a
+participant "Feedback service" as s
+end box
+database "Feedback / academy ratings" as d
+u -> f : Open feedback form
+alt Teacher feedback
+u -> f : Enter written feedback
+else Academy rating
+u -> f : Enter rating from 1 to 5 and optional text
+end
+f -> c : Submit feedback
+c -> a : Submit feedback
+a -> s : Validate target and input
+alt Valid feedback
+s -> d : Save written feedback or academy rating
+d --> s : Saved record
+s --> a : Return confirmation
+a --> c : Return success
+c --> f : Return response
+f --> u : Show confirmation
+else Invalid input
+s --> a : Return validation details
+a --> c : Return errors
+c --> f : Return response
+f --> u : Show corrections
+end
+@enduml

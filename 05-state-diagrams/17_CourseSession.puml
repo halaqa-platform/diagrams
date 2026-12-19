@@ -1,4 +1,4 @@
-@startuml
+@startuml 17_CourseSession
 skinparam backgroundColor white
 skinparam shadowing false
 skinparam defaultFontName Arial
@@ -8,10 +8,15 @@ skinparam state {
  FontColor #172033
 }
 skinparam ArrowColor #344054
-skinparam dpi 160
-title Course Session
-[*] --> Scheduled : generate or schedule
-Scheduled --> Live : teacher starts
-Live --> Ended : teacher ends
-Scheduled --> Cancelled : cancel
+title Halaqa session
+caption SRS §3.1.4 | proposed lifecycle
+[*] --> Scheduled : Create or generate session
+Scheduled --> Scheduled : Reschedule / save new time
+Scheduled --> Live : Teacher starts session
+Scheduled --> Cancelled : Teacher cancels session
+Live --> Ended : Teacher ends session
+Ended --> [*]
+Cancelled --> [*]
+note right of Scheduled : Notify enrolled students after schedule changes
+note right of Ended : Recording retrieval may follow
 @enduml

@@ -1,0 +1,49 @@
+@startuml 63-issue-student-certificate
+!include _style.iuml
+title Request and issue a student certificate
+caption SRS §3.1.9 / CT1, CT2, CT5 | Proposed workflow
+actor "Teacher" as u
+box "Frontend (React)" #EEF4FB
+participant "Certificate / badge screen" as f
+participant "API client" as c
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+participant "API endpoint" as a
+participant "Certificate service" as s
+end box
+database "Certificates / students" as d
+participant "Academy Admin" as p
+participant "Background jobs / notifications" as w
+u -> f : Select student and request certificate
+f -> c : Submit certificate request
+c -> a : Submit certificate request
+a -> s : Validate milestone and request
+s -> d : Read student progress and academy mode
+d --> s : Eligibility and academy details
+alt Eligible request
+alt Individual academy
+s -> d : Approve request automatically
+else Academy requires approval
+s -> d : Save pending request
+s -> w : Notify academy admin
+p -> s : Admin submits approval or rejection
+s -> d : Save decision
+end
+alt Approved
+s -> s : Prepare certificate PDF and unique code
+s -> d : Save issued certificate and code
+s -> w : Notify student
+else Rejected
+s -> d : Record rejection
+end
+s --> a : Return request status
+a --> c : Return status
+c --> f : Return response
+f --> u : Display outcome
+else Not eligible
+s --> a : Return reason
+a --> c : Return error
+c --> f : Return response
+f --> u : Show request unavailable
+end
+@enduml

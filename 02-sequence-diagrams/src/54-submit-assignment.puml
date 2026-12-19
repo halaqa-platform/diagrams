@@ -1,0 +1,35 @@
+@startuml 54-submit-assignment
+!include _style.iuml
+title Submit or resubmit an assignment
+caption SRS §3.1.3, §3.1.8 / AS5 | Proposed workflow
+actor "Student" as u
+box "Frontend (React)" #EEF4FB
+participant "Assignment screen" as f
+participant "API client" as c
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+participant "API endpoint" as a
+participant "Submission service" as s
+end box
+database "Assignments / submissions" as d
+u -> f : Choose assignment and attach work
+f -> c : Send submission
+c -> a : Send submission
+a -> s : Validate work and assignment
+s -> d : Load assignment, due date and enrollment
+d --> s : Assignment and prior submissions
+alt Submission accepted
+s -> s : Determine late flag from due date
+s -> d : Insert new submission attempt
+d --> s : Saved attempt and timestamp
+s --> a : Return latest attempt
+a --> c : Return submission details
+c --> f : Return response
+f --> u : Show submission history
+else Invalid submission
+s --> a : Return validation details
+a --> c : Return error
+c --> f : Return response
+f --> u : Show corrections needed
+end
+@enduml

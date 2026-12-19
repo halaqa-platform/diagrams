@@ -1,0 +1,31 @@
+@startuml UC-03-student-learning
+left to right direction
+skinparam shadowing false
+title Student learning and enrollment
+caption SRS | proposed actor view
+actor "Student" as a0
+actor "Payment gateway" as a1
+actor "Session provider" as a2
+rectangle Halaqa {
+  usecase "Request enrollment or enroll" as u0
+  usecase "Choose payment and complete checkout" as u1
+  usecase "Join live session" as u2
+  usecase "Watch available recording" as u3
+  usecase "Submit or resubmit assignment" as u4
+  usecase "Take quiz" as u5
+  usecase "View released grades" as u6
+  usecase "View certificates" as u7
+  usecase "Set interests and view recommendations" as u8
+}
+a0 --> u0
+a0 --> u1
+a1 --> u1
+a0 --> u2
+a2 --> u2
+a0 --> u3
+a0 --> u4
+a0 --> u5
+a0 --> u6
+a0 --> u7
+a0 --> u8
+@enduml

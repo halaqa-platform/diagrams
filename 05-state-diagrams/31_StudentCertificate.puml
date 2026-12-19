@@ -1,0 +1,21 @@
+@startuml 31_StudentCertificate
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam state {
+ BackgroundColor #F4F6FA
+ BorderColor #344054
+ FontColor #172033
+}
+skinparam ArrowColor #344054
+title Student certificate
+caption SRS §3.1.9 | CT1–CT3, CT5 | proposed
+[*] --> Pending : Teacher requests certificate
+Pending --> Approved : Academy approves or individual academy auto-approves
+Pending --> Rejected : Academy rejects
+Approved --> Revoked : Admin revokes with reason
+Rejected --> [*]
+Revoked --> [*]
+note right of Approved : Issue PDF and verification code
+note right of Revoked : Retain record and revocation reason
+@enduml

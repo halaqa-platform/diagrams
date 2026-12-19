@@ -1,0 +1,34 @@
+@startuml 66-revoke-certificate
+!include _style.iuml
+title Revoke a student certificate
+caption ERD v5.6 / CT3 | Proposed workflow
+actor "Academy Admin" as u
+box "Frontend (React)" #EEF4FB
+participant "Certificate / badge screen" as f
+participant "API client" as c
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+participant "API endpoint" as a
+participant "Certificate service" as s
+end box
+database "Certificates" as d
+u -> f : Open issued certificate and enter reason
+f -> c : Submit revocation
+c -> a : Submit revocation
+a -> s : Process revocation
+s -> d : Load certificate and current status
+d --> s : Certificate details
+alt Certificate can be revoked
+s -> d : Save revoked time and reason
+d --> s : Revocation saved
+s --> a : Return revoked status
+a --> c : Confirm change
+c --> f : Return response
+f --> u : Show revoked certificate
+else Missing or already revoked
+s --> a : Return current status or error
+a --> c : Return outcome
+c --> f : Return response
+f --> u : Show explanation
+end
+@enduml

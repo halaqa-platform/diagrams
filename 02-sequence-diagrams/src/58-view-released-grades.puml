@@ -1,0 +1,32 @@
+@startuml 58-view-released-grades
+!include _style.iuml
+title View grades after release
+caption SRS §3.1.8, §3.1.14 / GR4 | Proposed workflow
+actor "Student" as u
+box "Frontend (React)" #EEF4FB
+participant "Assessment / grade screen" as f
+participant "API client" as c
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+participant "API endpoint" as a
+participant "Grade service" as s
+end box
+database "Grades / release records" as d
+u -> f : Open grades page
+f -> c : Request my grade summary
+c -> a : Request my grade summary
+a -> s : Load student grade view
+s -> d : Read grades and release status
+d --> s : Grade records
+alt Results released
+s --> a : Return released results
+a --> c : Return grade summary
+c --> f : Return response
+f --> u : Display grades and feedback
+else Results not released
+s --> a : Return pending status
+a --> c : Return pending status
+c --> f : Return response
+f --> u : Show results pending release
+end
+@enduml

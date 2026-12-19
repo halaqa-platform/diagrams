@@ -1,0 +1,44 @@
+@startuml 52-record-quran-progress
+!include _style.iuml
+title Record session topic and Quran progress
+caption ERD v5.6 / SRS §3.1.4 | Proposed workflow
+actor "Teacher" as u
+box "Frontend (React)" #EEF4FB
+participant "Session screen" as f
+participant "API client" as c
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+participant "API endpoint" as a
+participant "Progress service" as s
+end box
+database "Sessions / attendance / progress" as d
+u -> f : Open session progress form
+f -> c : Load session topic and attendance
+c -> a : Load session topic and attendance
+a -> s : Request progress context
+s -> d : Read template topic and attendance
+d --> s : Topic and students
+s --> a : Form data
+a --> c : Return form data
+c --> f : Return response
+f --> u : Display topic and attendance
+u -> f : Enter memorization or revision ranges
+f -> c : Submit progress for each attendance
+c -> a : Submit progress for each attendance
+a -> s : Validate session and ranges
+s -> d : Check teaching assignment and attendance
+d --> s : Matching records
+alt Valid entries
+s -> d : Save progress linked to attendance
+d --> s : Saved
+s --> a : Confirm saved progress
+a --> c : Return updated data
+c --> f : Return response
+f --> u : Show confirmation
+else Invalid entry
+s --> a : Return validation details
+a --> c : Return field errors
+c --> f : Return response
+f --> u : Highlight entries to correct
+end
+@enduml

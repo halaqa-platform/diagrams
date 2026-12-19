@@ -1,0 +1,41 @@
+@startuml 55-grade-assignment
+!include _style.iuml
+title Teacher grades the latest submission
+caption SRS §3.1.3, §3.1.8 / AS5 | Proposed workflow
+actor "Teacher" as u
+box "Frontend (React)" #EEF4FB
+participant "Assignment screen" as f
+participant "API client" as c
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+participant "API endpoint" as a
+participant "Grading service" as s
+end box
+database "Submissions / grades" as d
+u -> f : Open assignment submissions
+f -> c : Request submissions
+c -> a : Request submissions
+a -> s : Load grading context
+s -> d : Find latest attempt per student
+d --> s : Attempts and score limits
+s --> a : Return grading list
+a --> c : Display latest attempts
+c --> f : Return response
+u -> f : Enter score and feedback
+f -> c : Submit grade
+c -> a : Submit grade
+a -> s : Check score against maximum
+alt Valid grade
+s -> d : Save grade for latest attempt
+d --> s : Saved grade
+s --> a : Return updated grade
+a --> c : Confirm save
+c --> f : Return response
+f --> u : Show grade status
+else Invalid score
+s --> a : Return validation error
+a --> c : Return error
+c --> f : Return response
+f --> u : Ask for corrected score
+end
+@enduml

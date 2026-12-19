@@ -1,0 +1,37 @@
+@startuml 53-create-session-assignment
+!include _style.iuml
+title Create an assignment and notify students
+caption SRS §3.1.3, §3.1.8 | Proposed workflow
+actor "Teacher" as u
+box "Frontend (React)" #EEF4FB
+participant "Assignment screen" as f
+participant "API client" as c
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+participant "API endpoint" as a
+participant "Assignment service" as s
+end box
+database "Sessions / assignments" as d
+participant "Background jobs / notifications" as w
+u -> f : Open session and enter assignment
+f -> c : Submit instructions, due date and score limit
+c -> a : Submit instructions, due date and score limit
+a -> s : Validate assignment
+s -> d : Load session and enrolled students
+d --> s : Session and enrollment details
+alt Valid assignment
+s -> d : Save assignment linked to session
+d --> s : Assignment ID
+s -> w : Request student notifications
+w --> s : Notification request accepted
+s --> a : Return created assignment
+a --> c : Return success
+c --> f : Return response
+f --> u : Display assignment
+else Missing due date or invalid input
+s --> a : Return validation errors
+a --> c : Return field errors
+c --> f : Return response
+f --> u : Keep form open for correction
+end
+@enduml

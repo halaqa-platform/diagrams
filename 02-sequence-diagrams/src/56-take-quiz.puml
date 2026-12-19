@@ -1,0 +1,46 @@
+@startuml 56-take-quiz
+!include _style.iuml
+title Take a quiz and calculate automatic scores
+caption SRS §3.1.8, §3.1.14 / QZ5, GR4 | Proposed workflow
+actor "Student" as u
+box "Frontend (React)" #EEF4FB
+participant "Assessment / grade screen" as f
+participant "API client" as c
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+participant "API endpoint" as a
+participant "Quiz service" as s
+end box
+database "Quizzes / attempts / grades" as d
+u -> f : Start quiz
+f -> c : Request quiz questions
+c -> a : Request quiz questions
+a -> s : Load quiz and attempt limits
+s -> d : Read published quiz and prior attempts
+d --> s : Questions and attempt count
+alt Attempt available
+s -> d : Create attempt
+s --> a : Return questions
+a --> c : Display quiz
+c --> f : Return response
+u -> f : Submit answers
+f -> c : Send completed answers
+c -> a : Send completed answers
+a -> s : Score automatic questions
+s -> d : Save answers and calculated score
+alt Manual grading needed
+s -> d : Keep attempt submitted
+else All answers scored
+s -> d : Save graded result for gradebook
+end
+s --> a : Return submission status
+a --> c : Return status without unreleased results
+c --> f : Return response
+f --> u : Show submission confirmation
+else Attempt limit reached
+s --> a : Return limit message
+a --> c : Return failure
+c --> f : Return response
+f --> u : Show no attempts remaining
+end
+@enduml

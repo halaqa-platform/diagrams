@@ -1,0 +1,33 @@
+@startuml 62-weighted-final-grade
+!include _style.iuml
+title Calculate weighted final grade
+caption ERD v5.6 / GR1–GR3 | Proposed workflow
+actor "Teacher" as u
+box "Frontend (React)" #EEF4FB
+participant "Assessment / grade screen" as f
+participant "API client" as c
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+participant "API endpoint" as a
+participant "Gradebook service" as s
+end box
+database "Gradebook / categories" as d
+u -> f : Open gradebook
+f -> c : Request final grade calculation
+c -> a : Request final grade calculation
+a -> s : Load grading categories
+s -> d : Read category weights and recorded scores
+d --> s : Weights and scores
+alt Weights total 100 percent
+s -> s : Combine scores using category weights
+s --> a : Return computed gradebook
+a --> c : Return totals and breakdown
+c --> f : Return response
+f --> u : Display final grades
+else Invalid category weights
+s --> a : Return configuration issue
+a --> c : Return error
+c --> f : Return response
+f --> u : Show weights needing correction
+end
+@enduml

@@ -1,0 +1,18 @@
+@startuml 30_Quiz
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam state {
+ BackgroundColor #F4F6FA
+ BorderColor #344054
+ FontColor #172033
+}
+skinparam ArrowColor #344054
+title Quiz
+caption ERD v5.6 | proposed lifecycle
+[*] --> Draft : Teacher creates quiz
+Draft --> Draft : Edit questions and settings
+Draft --> Published : Publish valid quiz
+Published --> Closed : Close quiz
+Closed --> [*]
+@enduml

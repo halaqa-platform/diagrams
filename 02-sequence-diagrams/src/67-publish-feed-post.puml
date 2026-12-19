@@ -1,0 +1,32 @@
+@startuml 67-publish-feed-post
+!include _style.iuml
+title Publish a teacher or academy post to the feed
+caption SRS §3.1.10 | Proposed workflow
+actor "Teacher or Academy Admin" as u
+box "Frontend (React)" #EEF4FB
+participant "Feed screen" as f
+participant "API client" as c
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+participant "API endpoint" as a
+participant "Feed service" as s
+end box
+database "Feed posts" as d
+u -> f : Compose post
+f -> c : Submit text and selected media reference
+c -> a : Submit text and selected media reference
+a -> s : Validate post content
+alt Valid post
+s -> d : Save published post with author and time
+d --> s : Post ID
+s --> a : Return published post
+a --> c : Return success
+c --> f : Return response
+f --> u : Show post in feed
+else Invalid post
+s --> a : Return validation details
+a --> c : Return errors
+c --> f : Return response
+f --> u : Keep draft for correction
+end
+@enduml
