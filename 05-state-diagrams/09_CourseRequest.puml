@@ -9,10 +9,13 @@ skinparam state {
 }
 skinparam ArrowColor #344054
 skinparam dpi 160
-title Course request review
-[*] --> Pending : submit [active academy teacher, approved\nacademy, valid proposal] / persist\ndetails, schedule and tags
-Pending --> Approved : approve [scoped admin, teacher still\neligible, active tags, valid comment] /\ncreate course and sessions, save reviewer,\nattempt email
-Pending --> Rejected : reject [scoped admin, valid reason at most\n500 chars] / record review and reason,\nattempt email
+title Halaqa publish status
+[*] --> Draft : teacher starts a proposal
+Draft --> Draft : edit details, schedule, tags
+Draft --> Pending : submit [active teacher of an approved\nacademy, valid schedule and tags]
+Draft --> Approved : submit in an individual academy\n(independent teacher) / auto-approve,\ncreate halaqa and sessions
+Pending --> Approved : academy admin approves [teacher still a\nmember, tags still active] / create halaqa\nand sessions, email teacher
+Pending --> Rejected : academy admin rejects [reason up to\n500 chars] / save reason, email teacher
 Approved --> [*]
 Rejected --> [*]
 @enduml

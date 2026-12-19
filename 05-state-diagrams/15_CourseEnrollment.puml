@@ -9,9 +9,22 @@ skinparam state {
 }
 skinparam ArrowColor #344054
 skinparam dpi 160
-title Course Enrollment
-[*] --> Active : open free join [capacity and\nprerequisites]
-[*] --> Active : approved request [eligible]
-[*] --> Active : confirmed checkout [eligible]
-Active --> Inactive : withdraw or authorized removal
+title Enrollment
+[*] --> Pending : request to join (approval halaqa)\nor paid enrollment waiting for payment
+[*] --> Active : enroll in a free open halaqa\n[gender matches, seat free, not enrolled]
+Pending --> Active : teacher accepts, or payment succeeded\n/ save decided_by
+Pending --> Rejected : teacher declines / save decided_by, reason
+Pending --> Cancelled : student cancels the request
+Active --> Paused : halaqa paused
+Paused --> Active : halaqa resumes
+Active --> Completed : halaqa completed
+Active --> Cancelled : student withdraws, or teacher / admin\nremoves / save ended_by, end_reason
+Paused --> Cancelled : student withdraws, or removed
+Rejected --> [*]
+Completed --> [*]
+Cancelled --> [*]
+note right of Active
+Only one open enrollment (pending, active
+or paused) per student and halaqa.
+end note
 @enduml

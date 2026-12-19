@@ -9,16 +9,25 @@ skinparam state {
 }
 skinparam ArrowColor #344054
 skinparam dpi 160
-title Academy invitation
-[*] --> Pending : send [scoped admin, valid email, no\nexisting membership or active invite] /\nsave hash and attempt email
+title Academy invitation (teacher or academy admin)
+[*] --> Pending : send [scoped admin; owner only for the\nadmin role; valid email; not already a member\nin this role; no active invite] /\nsave token and code hashes, attempt email
 Pending --> Pending : resend [scoped admin and before expiry] /\nreplace token hash, extend expiry, attempt\nemail
-Pending --> Accepted : accept [confirmed matching invitee, active\ntoken, approved academy, no deactivated\nmembership] / create membership if needed,\nensure Teacher role
-Pending --> Declined : decline [confirmed matching invitee,\nactive token, approved academy] / persist\ndecline
-Pending --> Cancelled : cancel [scoped admin and before expiry] /\npersist cancellation
-Pending --> Expired : another send [matching pending invite has\nelapsed] / persist expiry
-note right of Pending
-Elapsed invitations fail active guards
-before expiry is persisted. A delivery
+Pending --> Accepted : accept or sign up with code [matching invitee,\nactive token or code, approved academy] /\nteacher: create membership, Teacher role\nadmin: create admin row, AcademyAdmin role
+Pending --> Declined : decline [matching invitee, active token,\napproved academy] / save decline
+Pending --> Cancelled : cancel (revoke) [scoped admin and before\nexpiry] / save cancellation
+Pending --> Expired : another send [matching pending invite has\nelapsed] / save expiry
+Accepted --> [*]
+Declined --> [*]
+Cancelled --> [*]
+Expired --> [*]
+note right of Accepted
+There is no separate admin status:
+an accepted admin invitation is the
+admin's whole lifecycle in this diagram.
+end note
+note bottom of Expired
+Elapsed invitations fail the active checks
+before Expired is saved. A delivery
 failure can leave a pending row.
 end note
 @enduml

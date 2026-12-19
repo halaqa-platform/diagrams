@@ -10,11 +10,9 @@ skinparam state {
 skinparam ArrowColor #344054
 skinparam dpi 160
 title Independent teacher application
-[*] --> Draft : create [eligible applicant, no draft or\npending or approved application]
-Draft --> Draft : edit or upload [own draft and valid data\nor file] / update details or store\nattachment
-Draft --> Pending : submit [own current draft and validated\napplication] / persist submission time
-Pending --> Approved : approve [system admin, still pending] /\nrecord decision, create Teacher if needed,\ngrant role
-Pending --> Rejected : reject [system admin, still pending, valid\nreason] / record decision and reason
+[*] --> Pending : apply [new email, or a rejected applicant\nwith the right password; valid basic info,\nID photos and certificates] / save application\nand files, create account locked
+Pending --> Approved : approve [system admin, still pending,\napplicant email confirmed] / role Teacher\n(their only role), create Individual academy\n(approved), unlock account, email teacher
+Pending --> Rejected : reject [system admin, still pending, reason\nup to 500 chars] / save reason, email teacher
+Rejected --> Pending : apply again [same email and password] /\nupdate info and files, new submission time
 Approved --> [*]
-Rejected --> [*]
 @enduml

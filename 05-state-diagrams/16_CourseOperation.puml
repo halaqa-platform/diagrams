@@ -9,10 +9,15 @@ skinparam state {
 }
 skinparam ArrowColor #344054
 skinparam dpi 160
-title Course Operation
-[*] --> Scheduled : publish course
-Scheduled --> InProgress : start
-InProgress --> Completed : finish
-Scheduled --> Cancelled : cancel
-InProgress --> Cancelled : cancel
+title Halaqa running status
+[*] --> Planned : halaqa approved
+Planned --> Active : first session starts
+Planned --> Cancelled : academy cancels before start
+Active --> Paused : teacher leaves with no replacement,\nor academy pauses
+Paused --> Active : new teacher assigned, or academy resumes
+Active --> Completed : last session held (end date reached)
+Active --> Cancelled : academy cancels
+Paused --> Cancelled : academy cancels
+Completed --> [*] : replay can be bought
+Cancelled --> [*]
 @enduml
