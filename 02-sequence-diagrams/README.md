@@ -36,7 +36,6 @@ One diagram per feature. Each one shows the frontend (React page and its API hel
 ## Academy management
 
 - [Academy members list (owner, admins, teachers)](images/19-academy-members-list.png) — [source](src/19-academy-members-list.puml)
-- [Grant admin by email / deactivate a member (API only, no screen yet)](images/20-grant-admin-and-deactivate.png) — [source](src/20-grant-admin-and-deactivate.puml)
 - [Transfer academy ownership (API only, no screen yet)](images/21-transfer-ownership.png) — [source](src/21-transfer-ownership.puml)
 - [Academy profile: own view, edit, public page](images/22-academy-profile.png) — [source](src/22-academy-profile.puml)
 

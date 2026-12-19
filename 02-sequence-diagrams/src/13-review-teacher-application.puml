@@ -35,7 +35,7 @@ alt Approve
   alt applicant email not verified
     API --> Review : 409
   else ok
-    Service -> DB : application Approved, create Teacher row\n+ disciplines, their Individual academy Approved,\nadd role Teacher, unlock the account
+    Service -> DB : application Approved, create Teacher row\n+ disciplines, their Individual academy Approved,\nrole Teacher (their only role), unlock the account
     Service -> Mail : approval email
     API --> Review : 200
   end

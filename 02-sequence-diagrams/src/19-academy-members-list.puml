@@ -22,16 +22,16 @@ Profile --> Page : 200 { id, ... }
 loop on open and 250 ms after typing in search
   Page -> Client : listMembers(id, search)
   Client -> API : GET /academies/{id}/members?search&page=1&pageSize=50
-  API -> API : check role / isActive / page / pageSize
+  API -> API : check role / status / page / pageSize
   API -> Service : ListAsync
   Service -> Access : admin of this approved academy?
   alt no
     API --> Page : 404
     Page --> Admin : error + Retry
   else yes
-    Service -> DB : AcademyAdmins (Owner if OwnerUserId = user)\n∪ AcademyTeacherMemberships\nfilter by name/email, role, active; order by name
-    API --> Page : 200 { items: [ { userId, name, email, role, isActive } ], totalCount }
-    Page --> Admin : table: name, email, role, Active/Deactivated
+    Service -> DB : AcademyAdmins (Owner if OwnerUserId = user)\n∪ latest AcademyTeacherMemberships row per teacher\nfilter by name/email, role, active; order by name
+    API --> Page : 200 { items: [ { userId, name, email, role, status, leftAt } ], totalCount }
+    Page --> Admin : table: name, email, role, Active / Left (with date)
   end
 end
 @enduml

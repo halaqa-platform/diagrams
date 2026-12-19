@@ -29,13 +29,19 @@ alt Accept
   Client -> API : POST /api/v1/academies/invitations/accept { token } (Bearer JWT)
   API -> Service : AcceptAsync(userId, token)
   group one transaction
-    Service -> DB : user's email confirmed?\npending Teacher invitation for this token + email?\nnot deactivated in that academy?
+    Service -> DB : user's email confirmed?\npending Teacher invitation for this token + email?
     alt no
       API --> Client : 404
       Page --> Teacher : "This invitation can't be used"
+    else account is not a Teacher (one role per account)
+      API --> Client : 409 role
+      Page --> Teacher : "This invitation is for a teacher account"
+    else already an active member of this academy
+      API --> Client : 409
+      Page --> Teacher : "You are already in this academy"
     else yes
       Service -> DB : Status = Accepted
-      Service -> DB : INSERT Teachers (if missing)\n+ AcademyTeacherMemberships
+      Service -> DB : INSERT AcademyTeacherMemberships\n(new row, also when they left before)
       API --> Client : 204
       Page --> Teacher : "You joined the academy"
     end

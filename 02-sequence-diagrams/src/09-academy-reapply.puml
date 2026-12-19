@@ -23,9 +23,10 @@ alt no (email used by someone else)
   API --> Client : 409 email_taken
 else yes
   Service -> Identity : CheckPasswordAsync(owner, password)
-  alt wrong password
+  Service -> DB : latest request for this academy is Rejected\nand was sent by this owner?
+  alt wrong password, or latest request not Rejected or sent by someone else
     API --> Client : 409 email_taken
-  else right password
+  else all checks pass
     group one transaction
       Service -> DB : update owner's basic info
       Service -> DB : update academy details,\nreplace its disciplines, status Pending

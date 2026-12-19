@@ -14,7 +14,7 @@ box "Backend (ASP.NET Core)" #FBF5EA
 end box
 
 User -> Guard : open /teacher/...
-Guard -> Session : status + user roles
+Guard -> Session : status + user role (one per account)
 alt status unknown
   Session -> Session : refresh() (see refresh diagram)
 end

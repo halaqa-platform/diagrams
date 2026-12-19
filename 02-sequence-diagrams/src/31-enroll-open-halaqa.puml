@@ -37,7 +37,7 @@ else live
     else none
       Service -> DB : active count < Capacity?
       alt full
-        API --> Client : 409 full (waitlist: waiting on decision)
+        API --> Client : 409 full
       else seat free
         note right of Service : Prerequisites are shown as text only;\nnot checked.
         alt halaqa is paid

@@ -30,12 +30,15 @@ else role = Admin and caller is not the owner
   API --> Client : 403 role owner_only
   Card --> Admin : "Only the owner can invite admins"
 else allowed
-  Service -> DB : already a member in this role?\npending invitation for this email?
+  Service -> DB : already an active member in this role?\npending invitation for this email?
   alt yes
     API --> Client : 409
     Card --> Admin : "Already invited / already a member"
   else admin invitation to an email that has an account
     API --> Client : 409 email email_has_account
+  else teacher invitation to an account that is not a Teacher
+    API --> Client : 409 email email_has_other_role
+    note right : One role per account.
   else ok
     Service -> Code : new link token (32 bytes)\n+ NewUniqueCodeAsync ("K7QX-M2PA")
     Service -> DB : INSERT AcademyInvitations\n(Role, TokenHash, CodeHash, Pending, expires in 14 days)
