@@ -1,0 +1,16 @@
+@startuml
+!include _style.iuml
+title Join live session
+caption SRS §3.1.4 | Proposed workflow
+actor "Participant or scheduled job" as s
+participant "Session service" as api
+database "Sessions / enrollment store" as db
+s -> api : Request to join session
+api -> db : Check live enrollment, session status and allowed join window
+alt Allowed
+api -> db : Request meeting access from selected provider
+api --> s : Return join access
+else Denied
+api --> s : Return no meeting credentials
+end
+@enduml

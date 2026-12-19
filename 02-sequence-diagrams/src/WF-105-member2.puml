@@ -1,0 +1,12 @@
+@startuml
+!include _style.iuml
+title Record session topic and Quran progress
+caption SRS §3.1.4 | ERD v5.6 S1
+actor "Teacher" as s
+participant "Session service" as api
+database "Sessions / enrollment store" as db
+s -> api : Submit session topic and student progress
+api -> db : Check teaching scope and attendance records
+api -> db : Use session template topic and save memorization or revision ranges per attendance
+api --> s : Confirm saved progress
+@enduml

@@ -1,0 +1,32 @@
+@startuml
+!include _style.iuml
+title Capture and correct attendance
+caption SRS §3.1.4 | Proposed workflow
+participant "Session Provider" as Provider
+participant "Session Service" as Service
+database "Sessions / Enrollment / Attendance" as DB
+actor "Teacher" as Teacher
+group Automatic attendance
+  Provider -> Service : Student joined event
+  Service -> DB : Find eligible live enrollment
+  DB --> Service : Enrollment and session
+  alt Eligible
+    Service -> DB : Record observed attendance
+    DB --> Service : Saved
+  else No eligible enrollment
+    Service -> Service : Do not mark attendance
+  end
+end
+opt Manual correction needed
+  Teacher -> Service : Submit corrected attendance
+  Service -> DB : Check teacher's session scope
+  DB --> Service : Session and teacher
+  alt Authorized
+    Service -> DB : Save present / absent / late / excused
+    DB --> Service : Saved
+    Service --> Teacher : Updated attendance
+  else Not authorized
+    Service --> Teacher : Return error
+  end
+end
+@enduml

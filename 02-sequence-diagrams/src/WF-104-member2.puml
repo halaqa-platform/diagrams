@@ -1,0 +1,17 @@
+@startuml
+!include _style.iuml
+title Watch authorized recording
+caption SRS §3.1.4 | ERD v5.6
+actor "Participant or scheduled job" as s
+participant "Session service" as api
+database "Sessions / enrollment store" as db
+s -> api : Request recording playback
+api -> db : Load recording and enrollment access window
+alt Replay eligible or live enrollment covers session
+api -> db : Resolve playback for allowed published recording
+api --> s : Return playback access
+else Denied
+api --> s : Return no recording access
+end
+note over api, db : Enrollment-period behavior is an ERD assumption to confirm.
+@enduml
