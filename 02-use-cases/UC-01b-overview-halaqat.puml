@@ -1,0 +1,35 @@
+@startuml UC-01b-overview-halaqat
+left to right direction
+skinparam shadowing false
+skinparam packageStyle rectangle
+title System overview (2/4): halaqat and enrollment
+actor "Visitor" as visitor
+actor "Student" as student
+actor "Teacher" as teacher
+actor "Academy Admin" as admin
+actor "Recommender" as rec <<system>>
+actor "Payment gateway" as pay <<system>>
+
+rectangle Athar {
+  package "Halaqat & Catalogue" {
+    usecase "Browse the catalogue" as u1
+    usecase "Get recommendations" as u2
+    usecase "Propose a halaqa" as u3
+    usecase "Approve halaqat" as u4
+  }
+  package "Enrollment & Payments" {
+    usecase "Enroll or request to join, pay" as u5
+    usecase "Accept or decline join requests" as u6
+  }
+}
+
+visitor --> u1
+student --> u1
+student --> u2
+student --> u5
+teacher --> u3
+teacher --> u6
+admin --> u4
+u2 --> rec
+u5 --> pay
+@enduml

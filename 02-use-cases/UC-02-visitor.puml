@@ -1,0 +1,37 @@
+@startuml UC-02-visitor
+left to right direction
+skinparam shadowing false
+title Visitor
+actor "Visitor" as v
+actor "Email service" as mail <<system>>
+rectangle Athar {
+  usecase "Browse catalogue" as u0
+  usecase "View academy page" as u1
+  usecase "View teacher page" as u2
+  usecase "Register as student" as u3
+  usecase "Continue with Google" as u3b
+  usecase "Request an academy" as u4
+  usecase "Apply as independent teacher" as u5
+  usecase "Upload ID photos and certificates" as u5a
+  usecase "Check application status" as u5b
+  usecase "Join an academy with an invitation code\n(teacher or admin)" as u7
+  usecase "Verify email" as u3a
+  usecase "Verify a certificate" as u6
+}
+v --> u0
+v --> u1
+v --> u2
+v --> u3
+v --> u4
+v --> u5
+v --> u5b
+v --> u7
+v --> u6
+u3b ..> u3 : <<extend>>
+u3 ..> u3a : <<include>>
+u4 ..> u3a : <<include>>
+u5 ..> u3a : <<include>>
+u7 ..> u3a : <<include>>
+u5 ..> u5a : <<include>>
+u3a --> mail
+@enduml

@@ -1,0 +1,36 @@
+@startuml UC-08-academy-admin
+left to right direction
+skinparam shadowing false
+title Academy Admin
+actor "Academy Admin" as a
+actor "Academy owner" as o
+rectangle Athar {
+  usecase "Edit academy profile" as u0
+  usecase "Invite teachers" as u1
+  usecase "Invite admins\n(and resend / cancel them)" as u1a
+  usecase "Resend / cancel teacher invitations" as u1b
+  usecase "View and manage members" as u2
+  usecase "Transfer ownership" as u2b
+  usecase "Approve or reject halaqat" as u3
+  usecase "Approve certificates" as u4
+  usecase "View payments and transactions" as u5
+  usecase "Export transactions CSV" as u5a
+  usecase "View academy reports" as u6
+  usecase "Review content reports" as u7
+  usecase "Post on academy feed" as u8
+}
+o --|> a
+a --> u0
+a --> u1
+a --> u1b
+a --> u2
+a --> u3
+a --> u4
+a --> u5
+a --> u6
+a --> u7
+a --> u8
+o --> u1a
+o --> u2b
+u5a ..> u5 : <<extend>>
+@enduml

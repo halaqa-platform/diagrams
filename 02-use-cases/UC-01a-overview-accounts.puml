@@ -1,0 +1,42 @@
+@startuml UC-01a-overview-accounts
+left to right direction
+skinparam shadowing false
+skinparam packageStyle rectangle
+title System overview (1/4): accounts and administration
+actor "Visitor" as visitor
+actor "Signed-in user" as user
+actor "Student" as student
+actor "Teacher" as teacher
+actor "Academy Admin" as admin
+actor "System Admin" as sysadmin
+actor "Email / SMS / WhatsApp" as msg <<system>>
+
+student --|> user
+teacher --|> user
+admin --|> user
+sysadmin --|> user
+
+rectangle Athar {
+  package "Accounts & Roles" {
+    usecase "Sign up, apply as academy or teacher,\nor join with an invitation code" as u1
+    usecase "Log in, reset password" as u2
+  }
+  package "Notifications" {
+    usecase "Receive notifications" as u3
+  }
+  package "Academies & Members" {
+    usecase "Manage academy, members\nand payments" as u4
+  }
+  package "Platform administration" {
+    usecase "Review academies and teachers,\ntags, badges, reports" as u5
+  }
+}
+
+visitor --> u1
+user --> u2
+user --> u3
+admin --> u4
+sysadmin --> u5
+u1 --> msg : verify email
+u3 --> msg
+@enduml

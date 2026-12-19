@@ -1,0 +1,26 @@
+@startuml UC-09-system-admin
+left to right direction
+skinparam shadowing false
+title System Admin
+actor "System Admin" as s
+actor "Email service" as mail <<system>>
+rectangle Athar {
+  usecase "Review academy requests" as u0
+  usecase "Review independent teacher applications" as u1
+  usecase "View uploaded documents\n(licence, ID photos, certificates)" as u1a
+  usecase "Academy overview and analytics" as u2
+  usecase "Curate tags" as u3
+  usecase "Manage badges" as u4
+  usecase "Review user reports\nnot tied to an academy" as u5
+}
+s --> u0
+s --> u1
+s --> u2
+s --> u3
+s --> u4
+s --> u5
+u0 ..> u1a : <<include>>
+u1 ..> u1a : <<include>>
+u0 --> mail : decision email
+u1 --> mail : decision email
+@enduml
