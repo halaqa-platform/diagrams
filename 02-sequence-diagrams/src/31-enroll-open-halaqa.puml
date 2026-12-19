@@ -1,0 +1,57 @@
+@startuml 31-enroll-open-halaqa
+!include _style.iuml
+title Student enrolls in an open halaqa (live or replay)
+
+actor "Student" as Student
+box "Frontend (React)" #EEF4FB
+  participant "HalaqaDetailsPage" as Page
+  participant "enrollmentsApi.ts" as Client
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+  participant "EnrollmentEndpoints\nPOST /courses/{id}/enrollments" as API
+  participant "EnrollmentService" as Service
+end box
+database "SQL Server" as DB
+participant "Notification service" as Notify
+
+Student -> Page : "Enroll" (live, or replay if completed)
+Page -> Client : enroll(courseId, { mode: live | replay })
+Client -> API : POST /api/v1/courses/{id}/enrollments
+API -> Service : EnrollAsync(courseId, studentId, mode)
+Service -> DB : course approved, not archived?\njoin mode = Open?
+alt not found / archived
+  API --> Client : 404
+else join mode = Approval
+  API --> Client : 409 → use "Request to join" (see 34)
+else mode = replay
+  note over Service : Replay → see 40 (only after the halaqa is completed).
+else live
+  Service -> DB : student gender vs halaqa gender
+  alt mismatch
+    API --> Client : 403 gender_mismatch
+    Page --> Student : "This halaqa is for brothers / sisters only"
+  else ok
+    Service -> DB : open enrollment for student + halaqa?
+    alt exists
+      API --> Client : 409 already_enrolled
+    else none
+      Service -> DB : active count < Capacity?
+      alt full
+        API --> Client : 409 full (waitlist: waiting on decision)
+      else seat free
+        note right of Service : Prerequisites are shown as text only;\nnot checked.
+        alt halaqa is paid
+          Service -> DB : INSERT enrollment (status = pending payment)
+          API --> Client : 202 { enrollmentId, next: checkout }
+          Page -> Page : go to checkout (see 32)
+        else free
+          Service -> DB : INSERT enrollment (status = active)
+          Service -> Notify : student: "You are enrolled"\nteacher: new student
+          API --> Client : 201 enrollment
+          Page --> Student : "Enrolled" + next session time
+        end
+      end
+    end
+  end
+end
+@enduml

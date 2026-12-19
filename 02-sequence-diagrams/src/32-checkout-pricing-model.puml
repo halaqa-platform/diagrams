@@ -1,0 +1,43 @@
+@startuml 32-checkout-pricing-model
+!include _style.iuml
+title Student chooses a pricing model → redirect to the payment gateway
+
+actor "Student" as Student
+box "Frontend (React)" #EEF4FB
+  participant "CheckoutPage" as Page
+  participant "paymentsApi.ts" as Client
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+  participant "PaymentEndpoints\nPOST /enrollments/{id}/checkout" as API
+  participant "PaymentService" as Service
+end box
+database "SQL Server" as DB
+participant "Payment gateway\n(hosted checkout)" as Gateway
+
+Page -> Client : getPricing(courseId)
+Client -> API : GET /api/v1/courses/{id}/pricing
+API --> Client : offered models: per_session price, monthly price
+Page --> Student : choose "Per session" or "Monthly"
+Student -> Page : pick model
+Page -> Client : checkout(enrollmentId, { model })
+Client -> API : POST /api/v1/enrollments/{id}/checkout
+API -> Service : BeginCheckoutAsync
+Service -> DB : enrollment belongs to student,\nstatus = pending payment?
+alt no
+  API --> Client : 404 / 409
+else model not offered by this halaqa
+  API --> Client : 400 model
+else ok
+  Service -> DB : INSERT Payment (Pending, amount, model)
+  Service -> Gateway : create checkout session\n(amount, currency, paymentId as reference,\nsuccess / cancel URLs)
+  Gateway --> Service : checkout URL + gateway reference
+  Service -> DB : save GatewayReference
+  API --> Client : 200 { checkoutUrl }
+  Page -> Gateway : browser redirect
+  Student -> Gateway : enters card details on the gateway page
+  Gateway -> Page : redirect to success / cancel URL
+  Page -> Client : getEnrollment(id) (poll a few times)
+  note over Page, Gateway : The redirect proves nothing. Only the webhook (33)\nmarks the payment Succeeded and activates the enrollment.
+  Page --> Student : "Payment processing…" → "Enrolled" when active
+end
+@enduml

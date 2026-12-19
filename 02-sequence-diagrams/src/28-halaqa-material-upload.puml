@@ -1,0 +1,46 @@
+@startuml 28-halaqa-material-upload
+!include _style.iuml
+title Teacher uploads (or replaces) a halaqa material
+
+actor "Teacher" as Teacher
+box "Frontend (React)" #EEF4FB
+  participant "HalaqaMaterialsTab" as Page
+  participant "courses/materialsApi.ts" as Client
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+  participant "CourseMaterialEndpoints\nPOST /courses/{courseId}/materials\nPUT  .../materials/{id}" as API
+  participant "IFileStorage\n(LocalCourseFileStorage)" as Files
+end box
+database "SQL Server" as DB
+
+Teacher -> Page : title + one file
+Page -> Client : uploadMaterial(courseId, FormData{title, file})
+Client -> API : POST multipart/form-data
+API -> DB : course exists, not archived,\ncaller is its teacher (WritableCourse)?
+alt no
+  API --> Client : 404
+else yes
+  API -> API : body larger than CourseMaterials:MaxBytes (50 MiB)?
+  alt too large
+    API --> Client : 413
+  else size ok
+    API -> API : title 1–200 chars, no path separators;\nexactly one file; read first 16 bytes
+    API -> API : signature is PDF / PNG / JPEG / MP3 / MP4\nand extension matches?
+    alt invalid
+      API --> Client : 400 { field: title | file }
+      Page --> Teacher : show field error
+    else valid
+      API -> Files : SaveAsync(new storage key, stream)
+      API -> DB : INSERT CourseMaterials (or update row on PUT)\nCourse.Revision = new Guid
+      alt concurrency conflict
+        API -> Files : Delete(new key)
+        API --> Client : 409
+      else saved
+        API -> Files : Delete(previous key) on replace
+        API --> Client : 201 Created (PUT: 200)\n{ id, title, contentType, size, createdAt }
+        Page --> Teacher : material in list
+      end
+    end
+  end
+end
+@enduml

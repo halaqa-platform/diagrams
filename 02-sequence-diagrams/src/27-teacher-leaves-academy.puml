@@ -1,0 +1,52 @@
+@startuml 27-teacher-leaves-academy
+!include _style.iuml
+title Teacher leaves an academy: their halaqat are reassigned or paused
+
+actor "Academy admin\n(or the teacher)" as Admin
+box "Frontend (React)" #EEF4FB
+  participant "AcademyMembersPage" as Page
+  participant "academy/membersApi.ts" as Client
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+  participant "AcademyMemberEndpoints\nPOST /academies/{id}/teachers/{teacherId}/leave" as API
+  participant "AcademyMemberService" as Service
+  participant "AcademyAccessService" as Access
+end box
+database "SQL Server" as DB
+participant "Notification service" as Notify
+
+Admin -> Page : "Remove teacher" (or teacher: "Leave academy")
+Page -> Client : listActiveHalaqat(academyId, teacherId)
+Client -> API : GET .../teachers/{teacherId}/halaqat
+API --> Client : active halaqat + teachers who could take each one\n(same gender as the halaqa's students)
+Page --> Admin : for each halaqa: pick a new teacher or "pause"
+Admin -> Page : confirm choices
+Page -> Client : leave(academyId, teacherId, [{halaqaId, newTeacherId | pause}])
+Client -> API : POST .../leave
+API -> Service : LeaveAsync
+Service -> Access : caller is admin of this academy, or is the teacher?
+alt no
+  API --> Client : 404
+else yes
+  Service -> DB : BEGIN TRANSACTION
+  loop each active halaqa of the teacher
+    alt reassign
+      Service -> DB : new teacher is an active member\nand gender matches?
+      alt no
+        Service -> DB : ROLLBACK
+        API --> Client : 409 halaqa {id} needs another teacher
+      else yes
+        Service -> DB : UPDATE Course SET TeacherId = new
+      end
+    else pause
+      Service -> DB : UPDATE Course status = paused
+    end
+  end
+  Service -> DB : UPDATE AcademyTeacherMembership\nSET left_at = now (row kept)
+  Service -> DB : COMMIT
+  Service -> Notify : students of each halaqa: new teacher / paused\nnew teacher: "You now teach <halaqa>"
+  API --> Client : 200
+  Page --> Admin : member list without the teacher
+end
+note over Service, DB : Joining again later creates a new membership row; the old one keeps its left_at.
+@enduml

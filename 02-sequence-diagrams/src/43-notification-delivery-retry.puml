@@ -1,0 +1,38 @@
+@startuml 43-notification-delivery-retry
+!include _style.iuml
+title Delivery failure → retry, then fallback channel
+
+box "Backend (ASP.NET Core)" #FBF5EA
+  participant "Delivery worker" as Worker
+end box
+database "SQL Server" as DB
+participant "Channel provider\n(email / push / SMS)" as Provider
+participant "Email sender\n(fallback)" as Mail
+
+Worker -> DB : take delivery (queued, next_attempt_at <= now)
+Worker -> Provider : send
+alt success
+  Provider --> Worker : accepted
+  Worker -> DB : status → sent, sent_at
+  Provider -> Worker : delivery receipt (if the channel has one)
+  Worker -> DB : status → delivered
+else temporary error (timeout, 429, 5xx)
+  Provider --> Worker : error
+  Worker -> DB : attempts + 1, last_error,\nnext_attempt_at = now + backoff (1 m, 5 m, 30 m)
+  alt attempts < 3
+    Worker -> Worker : try again later
+  else attempts = 3
+    Worker -> DB : status → failed (error and attempts kept)
+    Worker -> DB : no other delivery of this notification succeeded?
+    alt channel was push / SMS / WhatsApp
+      Worker -> DB : INSERT fallback delivery (email, queued)
+      Worker -> Mail : send (next run)
+    end
+  end
+else permanent error (bad address, push subscription gone)
+  Provider --> Worker : 4xx / 410
+  Worker -> DB : status → failed, last_error
+  Worker -> DB : expired push subscription → delete it
+end
+note over Worker, DB : The in-app notification row always exists,\nso the bell (45) shows it even when every channel fails.
+@enduml

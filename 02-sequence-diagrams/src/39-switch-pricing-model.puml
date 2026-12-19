@@ -1,0 +1,35 @@
+@startuml 39-switch-pricing-model
+!include _style.iuml
+title Student switches pricing model (per session ↔ monthly)
+
+actor "Student" as Student
+box "Frontend (React)" #EEF4FB
+  participant "MyHalaqaBillingTab" as Page
+  participant "paymentsApi.ts" as Client
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+  participant "PaymentEndpoints\nPUT /enrollments/{id}/pricing-model" as API
+  participant "PaymentService" as Service
+end box
+database "SQL Server" as DB
+
+Student -> Page : choose the other model
+Page -> Client : switchModel(enrollmentId, model)
+Client -> API : PUT /api/v1/enrollments/{id}/pricing-model
+API -> Service : SwitchAsync
+Service -> DB : enrollment active, belongs to student?\nhalaqa offers the new model?
+alt no
+  API --> Client : 404 / 400
+else same as current
+  API --> Client : 409
+else monthly → per session
+  Service -> DB : Subscription: cancel at period end\n(status stays active until DueAt)
+  Service -> DB : enrollment.next_model = per_session,\neffective = end of paid month
+  API --> Client : 200 { effectiveAt }
+else per session → monthly
+  Service -> DB : enrollment.next_model = monthly,\neffective = after the next paid session
+  API --> Client : 200 { effectiveAt, checkout needed }
+  note right of Service : First monthly payment goes through\ncheckout (32) when the date comes.
+end
+Page --> Student : "Changes on <date>"
+@enduml

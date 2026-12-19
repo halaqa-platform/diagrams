@@ -1,0 +1,39 @@
+@startuml 26-cross-academy-request-blocked
+!include _style.iuml
+title Cross-academy request is blocked (admin of academy A asks for academy B)
+
+actor "Academy admin\n(of academy A)" as Admin
+box "Frontend (React)" #EEF4FB
+  participant "Academy page\n(any academy screen)" as Page
+  participant "academy/*Api.ts" as Client
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+  participant "JWT bearer +\nPolicies.AcademyAdmin" as Auth
+  participant "Academy endpoint\n/academies/{B}/... or /course-requests/{id}" as API
+  participant "AcademyAccessService /\nForApprovedAcademyAdmin" as Access
+end box
+database "SQL Server" as DB
+
+Admin -> Page : opens a link or edits the id to academy B
+Page -> Client : call with academyId = B
+Client -> API : GET / POST /api/v1/academies/B/...
+API -> Auth : valid token? role AcademyAdmin?
+alt no token / wrong role
+  Auth --> Client : 401 / 403
+else role ok
+  API -> Access : IsAdminOfApprovedAcademyAsync(B, userId)
+  Access -> DB : Academies WHERE Id = B AND Approved\nAND (owner = user OR active admin row for user)
+  DB --> Access : no row
+  Access --> API : false
+  API --> Client : 404 Not Found
+  note right of API
+    404, not 403: the caller must not
+    learn that academy B or its rows exist.
+    Every academy-scoped query starts from
+    ForApprovedAcademyAdmin, so rows of other
+    academies never load (course requests,
+    invitations, members, materials).
+  end note
+  Page --> Admin : "Not found"
+end
+@enduml

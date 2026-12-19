@@ -1,0 +1,45 @@
+@startuml 45-notification-bell
+!include _style.iuml
+title Notification bell: unread count + mark as read
+
+actor "User" as User
+box "Frontend (React)" #EEF4FB
+  participant "Header bell\n+ dropdown" as Bell
+  participant "notificationsApi.ts" as Client
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+  participant "NotificationEndpoints\n/me/notifications" as API
+end box
+database "SQL Server" as DB
+
+Bell -> Client : getUnreadCount()   (on load + every 60 s)
+Client -> API : GET /api/v1/me/notifications/unread-count
+API -> DB : COUNT WHERE UserId = me AND ReadAt IS NULL
+API --> Client : { count }
+Bell --> User : badge with count
+
+User -> Bell : open bell
+Bell -> Client : list(page 1)
+Client -> API : GET /api/v1/me/notifications?page=1&pageSize=20
+API -> DB : newest first, only my rows
+API --> Client : items
+Bell --> User : list (unread in bold)
+
+alt click one notification
+  Bell -> Client : markRead(id)
+  Client -> API : POST /api/v1/me/notifications/{id}/read
+  API -> DB : UPDATE ReadAt = now WHERE Id = id AND UserId = me
+  alt not mine / missing
+    API --> Client : 404
+  else
+    API --> Client : 204
+    Bell --> User : open the linked page; count - 1
+  end
+else "Mark all as read"
+  Bell -> Client : markAllRead()
+  Client -> API : POST /api/v1/me/notifications/read-all
+  API -> DB : UPDATE ReadAt = now WHERE UserId = me AND ReadAt IS NULL
+  API --> Client : 204
+  Bell --> User : badge cleared
+end
+@enduml

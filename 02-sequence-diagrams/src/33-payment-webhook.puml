@@ -1,0 +1,49 @@
+@startuml 33-payment-webhook
+!include _style.iuml
+title Payment gateway webhook (idempotent)
+
+participant "Payment gateway" as Gateway
+box "Backend (ASP.NET Core)" #FBF5EA
+  participant "PaymentWebhookEndpoint\nPOST /payments/webhook\n(anonymous)" as API
+  participant "PaymentService" as Service
+end box
+database "SQL Server" as DB
+participant "Notification service" as Notify
+
+Gateway -> API : POST event { id, type, reference, amount }\n+ signature header
+API -> API : verify signature with webhook secret
+alt bad signature
+  API --> Gateway : 400 (not processed)
+else valid
+  API -> Service : HandleAsync(event)
+  Service -> DB : BEGIN; INSERT PaymentEvents (gateway_event_id UNIQUE)
+  alt duplicate key (event seen before)
+    Service -> DB : ROLLBACK
+    API --> Gateway : 200 (already handled)
+  else new event
+    Service -> DB : Payment by GatewayReference
+    alt unknown payment
+      Service -> DB : COMMIT (event kept for audit)
+      API --> Gateway : 200
+    else succeeded
+      Service -> DB : Payment → Succeeded
+      alt per-session payment
+        Service -> DB : enrollment → active / session marked paid
+      else monthly
+        Service -> DB : Subscription → active\n(or past_due → active), next due date
+      end
+      Service -> DB : COMMIT
+      Service -> Notify : student: receipt\nacademy admin: new transaction
+      API --> Gateway : 200
+    else failed
+      Service -> DB : Payment → Failed; COMMIT
+      Service -> Notify : student: "Payment failed, try again"
+      API --> Gateway : 200
+    else refunded
+      Service -> DB : Payment Succeeded → Refunded; COMMIT
+      API --> Gateway : 200
+    end
+  end
+end
+note over Gateway, API : Any 5xx makes the gateway retry later;\nthe unique event id makes retries safe.
+@enduml

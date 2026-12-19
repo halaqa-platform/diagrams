@@ -1,0 +1,36 @@
+@startuml 41-withdraw-student
+!include _style.iuml
+title Student withdraws, or teacher / admin removes a student from a halaqa
+
+actor "Student / teacher /\nacademy admin" as Actor
+box "Frontend (React)" #EEF4FB
+  participant "MyHalaqat / HalaqaStudentsTab" as Page
+  participant "enrollmentsApi.ts" as Client
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+  participant "EnrollmentEndpoints\nPOST /enrollments/{id}/end" as API
+  participant "EnrollmentService" as Service
+end box
+database "SQL Server" as DB
+participant "Notification service" as Notify
+
+Actor -> Page : "Withdraw" / "Remove student" + reason
+Page -> Client : endEnrollment(id, reason)
+Client -> API : POST /api/v1/enrollments/{id}/end
+API -> Service : EndAsync(id, callerId, reason)
+Service -> DB : caller is the student, the halaqa's teacher,\nor an admin of its academy?
+alt no
+  API --> Client : 404
+else enrollment not active / pending
+  API --> Client : 409
+else removed by staff without reason
+  API --> Client : 400 reason
+else ok
+  Service -> DB : status → cancelled, ended_at,\nended_by = caller, end_reason
+  Service -> DB : monthly subscription → cancel at period end
+  Service -> Notify : the other side (student or teacher)
+  API --> Client : 200
+  Page --> Actor : list updated
+end
+note over Service, DB : The row is kept for history and reports.\nA new enrollment later is a new row (only one open enrollment at a time).
+@enduml

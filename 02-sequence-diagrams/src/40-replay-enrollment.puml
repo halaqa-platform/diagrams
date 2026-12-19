@@ -1,0 +1,41 @@
+@startuml 40-replay-enrollment
+!include _style.iuml
+title Replay enrollment → one-time payment
+
+actor "Student" as Student
+box "Frontend (React)" #EEF4FB
+  participant "HalaqaDetailsPage" as Page
+  participant "enrollmentsApi.ts" as Client
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+  participant "EnrollmentEndpoints\nPOST /courses/{id}/enrollments\n{ mode: replay }" as API
+  participant "EnrollmentService" as Service
+  participant "PaymentService" as Pay
+end box
+database "SQL Server" as DB
+participant "Payment gateway" as Gateway
+
+Student -> Page : "Get the replay"
+Page -> Client : enroll(courseId, { mode: replay })
+Client -> API : POST
+API -> Service : EnrollAsync(replay)
+Service -> DB : halaqa status = completed?
+alt not completed
+  API --> Client : 409 not_completed
+else
+  Service -> DB : gender check; already has replay access?
+  alt fails
+    API --> Client : 403 / 409
+  else ok
+    Service -> DB : INSERT enrollment (mode = replay, pending payment)
+    Service -> Pay : BeginCheckout(one-time replay price)
+    Pay -> Gateway : create checkout
+    API --> Client : 200 { checkoutUrl }
+    Page -> Gateway : redirect
+    Gateway -> Pay : webhook succeeded (see 33)
+    Pay -> DB : enrollment → active (replay)
+    Page --> Student : recordings + materials unlocked
+    note over Service, DB : Replay gives recordings and materials only:\nno live sessions, assignments or grades.
+  end
+end
+@enduml

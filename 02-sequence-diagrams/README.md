@@ -48,3 +48,35 @@ One diagram per feature. Each one shows the frontend (React page and its API hel
 ## Access control
 
 - [Role-protected pages and API policies](images/25-route-guard-role-check.png) — [source](src/25-route-guard-role-check.puml)
+
+## Academy access and membership
+
+- [Cross-academy request is blocked (admin of academy A asks for academy B)](images/26-cross-academy-request-blocked.png) — [source](src/26-cross-academy-request-blocked.puml)
+- [Teacher leaves an academy: their halaqat are reassigned or paused](images/27-teacher-leaves-academy.png) — [source](src/27-teacher-leaves-academy.puml)
+
+## Halaqat and catalogue
+
+- [Teacher uploads (or replaces) a halaqa material](images/28-halaqa-material-upload.png) — [source](src/28-halaqa-material-upload.puml)
+- [Teacher proposes a halaqa → academy admin approves or rejects](images/29-halaqa-request-review.png) — [source](src/29-halaqa-request-review.puml)
+- [Catalogue search with filters](images/30-catalogue-search.png) — [source](src/30-catalogue-search.puml)
+
+## Enrollment and payments (proposed)
+
+- [Student enrolls in an open halaqa (live or replay)](images/31-enroll-open-halaqa.png) — [source](src/31-enroll-open-halaqa.puml)
+- [Student chooses a pricing model → redirect to the payment gateway](images/32-checkout-pricing-model.png) — [source](src/32-checkout-pricing-model.puml)
+- [Payment gateway webhook (idempotent)](images/33-payment-webhook.png) — [source](src/33-payment-webhook.puml)
+- [Student requests to join → teacher accepts or declines](images/34-join-request-decision.png) — [source](src/34-join-request-decision.puml)
+- [Monthly payment reminder before the due date](images/35-monthly-payment-reminder.png) — [source](src/35-monthly-payment-reminder.puml)
+- [Subscription becomes past_due → academy admin notified](images/36-subscription-past-due.png) — [source](src/36-subscription-past-due.puml)
+- [Academy admin exports transactions as CSV](images/37-transactions-csv-export.png) — [source](src/37-transactions-csv-export.puml)
+- [Per-session payment before a session; unpaid at start → admin notified](images/38-per-session-payment.png) — [source](src/38-per-session-payment.puml)
+- [Student switches pricing model (per session ↔ monthly)](images/39-switch-pricing-model.png) — [source](src/39-switch-pricing-model.puml)
+- [Replay enrollment → one-time payment](images/40-replay-enrollment.png) — [source](src/40-replay-enrollment.puml)
+- [Student withdraws, or teacher / admin removes a student from a halaqa](images/41-withdraw-student.png) — [source](src/41-withdraw-student.puml)
+
+## Notifications (proposed)
+
+- [Notification dispatch: event → preferences → channels](images/42-notification-dispatch.png) — [source](src/42-notification-dispatch.puml)
+- [Delivery failure → retry, then fallback channel](images/43-notification-delivery-retry.png) — [source](src/43-notification-delivery-retry.puml)
+- [Web push opt-in](images/44-web-push-opt-in.png) — [source](src/44-web-push-opt-in.puml)
+- [Notification bell: unread count + mark as read](images/45-notification-bell.png) — [source](src/45-notification-bell.puml)

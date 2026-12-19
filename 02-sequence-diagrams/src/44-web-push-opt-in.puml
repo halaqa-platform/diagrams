@@ -1,0 +1,44 @@
+@startuml 44-web-push-opt-in
+!include _style.iuml
+title Web push opt-in
+
+actor "User" as User
+box "Frontend (React)" #EEF4FB
+  participant "NotificationSettingsPage" as Page
+  participant "Service worker\n+ Push API" as SW
+  participant "notificationsApi.ts" as Client
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+  participant "NotificationEndpoints\nPOST /me/push-subscriptions" as API
+end box
+database "SQL Server" as DB
+participant "Browser push\nservice" as PushSvc
+
+User -> Page : turn on "Browser notifications"
+Page -> Client : getVapidPublicKey()
+Client -> API : GET /api/v1/push/public-key
+API --> Client : VAPID public key
+Page -> SW : Notification.requestPermission()
+alt denied
+  SW --> Page : denied
+  Page --> User : "Allow notifications in browser settings"
+else granted
+  Page -> SW : registration.pushManager.subscribe(key)
+  SW -> PushSvc : register
+  PushSvc --> SW : subscription { endpoint, keys }
+  Page -> Client : saveSubscription(subscription)
+  Client -> API : POST /api/v1/me/push-subscriptions
+  API -> DB : UPSERT PushSubscriptions (user, endpoint UNIQUE, keys)
+  API -> DB : NotificationPreference channel = push, Enabled = true
+  API --> Client : 204
+  Page --> User : "Browser notifications on"
+end
+
+== Turn off ==
+User -> Page : turn off
+Page -> SW : subscription.unsubscribe()
+Page -> Client : DELETE /api/v1/me/push-subscriptions?endpoint=
+Client -> API : DELETE
+API -> DB : delete row; push preference off
+API --> Client : 204
+@enduml

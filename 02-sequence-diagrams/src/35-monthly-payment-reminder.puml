@@ -1,0 +1,21 @@
+@startuml 35-monthly-payment-reminder
+!include _style.iuml
+title Monthly payment reminder before the due date
+
+participant "Scheduled job\n(daily)" as Job
+box "Backend (ASP.NET Core)" #FBF5EA
+  participant "SubscriptionReminderJob" as Service
+end box
+database "SQL Server" as DB
+participant "Notification service" as Notify
+actor "Student" as Student
+
+Job -> Service : run (once a day)
+Service -> DB : active subscriptions with DueAt in N days\nand no reminder sent for this period
+loop each subscription
+  Service -> DB : mark reminder sent (period, sent_at)
+  Service -> Notify : type = payment_due\n{ halaqa, amount, due date, pay link }
+  Notify -> Student : email / push / in-app (by preferences)
+end
+note over Service, DB : Marking first makes a re-run of the job\nsend no second reminder for the same period.
+@enduml

@@ -1,0 +1,70 @@
+@startuml 29-halaqa-request-review
+!include _style.iuml
+title Teacher proposes a halaqa → academy admin approves or rejects
+
+actor "Teacher" as Teacher
+actor "Academy admin" as Admin
+box "Frontend (React)" #EEF4FB
+  participant "NewHalaqaPage /\nHalaqaRequestsPage" as Page
+  participant "courses/courseRequestsApi.ts" as Client
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+  participant "CourseEndpoints\nPOST /course-requests\nPOST /course-requests/{id}/review" as API
+  participant "CourseSchedule" as Schedule
+end box
+database "SQL Server" as DB
+participant "Email sender" as Mail
+
+== Submit ==
+Teacher -> Page : title, description, dates, weekdays, time,\ncapacity, join mode, level, tags
+Page -> Client : submitRequest(input)
+Client -> API : POST /api/v1/course-requests
+API -> DB : active memberships in approved academies
+alt none
+  API --> Client : 404
+else more than one and no academyId
+  API --> Client : 400 academyId "Choose which academy"
+else one academy
+  API -> Schedule : Parse + Generate (valid schedule?)
+  API -> DB : tags exist and active? (≤ 100, distinct)
+  alt invalid
+    API --> Client : 400 { field }
+  else valid
+    API -> DB : INSERT CourseRequests (Status = Pending)
+    API --> Client : 201 request
+  end
+end
+
+alt individual academy (independent teacher)
+  note over API, DB : Auto-approved: the halaqa is created at once,\nno admin review.
+end
+
+== Review ==
+Admin -> Page : open pending request
+Page -> Client : review(id, { status, reason?, approvalComment? })
+Client -> API : POST /api/v1/course-requests/{id}/review
+API -> DB : request in an academy the caller administers?
+alt no
+  API --> Client : 404
+else not Pending
+  API --> Client : 409
+else Rejected without reason (or > 500 chars)
+  API --> Client : 400 reason
+else Approved
+  API -> DB : teacher still an active member? tags still active?
+  alt no
+    API --> Client : 409
+  else yes
+    API -> Schedule : Generate(details) → sessions
+    API -> DB : INSERT Courses + CourseSessions + CourseTags
+    API -> DB : request Approved, ReviewedBy, ReviewedAt
+    API -> Mail : "Your halaqa was approved"
+    API --> Client : 200
+  end
+else Rejected
+  API -> DB : request Rejected, RejectionReason
+  API -> Mail : "Your halaqa was not approved: <reason>"
+  API --> Client : 200
+end
+Mail -> Teacher : decision email
+@enduml

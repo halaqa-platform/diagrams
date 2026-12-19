@@ -1,0 +1,30 @@
+@startuml 37-transactions-csv-export
+!include _style.iuml
+title Academy admin exports transactions as CSV
+
+actor "Academy admin" as Admin
+box "Frontend (React)" #EEF4FB
+  participant "TransactionsPage" as Page
+  participant "paymentsApi.ts" as Client
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+  participant "PaymentEndpoints\nGET /academies/{id}/transactions.csv" as API
+  participant "AcademyAccessService" as Access
+end box
+database "SQL Server" as DB
+
+Admin -> Page : date range + status filter → "Export CSV"
+Page -> Client : exportTransactions(academyId, from, to, status)
+Client -> API : GET ...?from=&to=&status=
+API -> Access : admin of this approved academy?
+alt no
+  API --> Client : 404
+else range invalid (from > to, or longer than 1 year)
+  API --> Client : 400
+else ok
+  API -> DB : payments of this academy's halaqat in range\n(stream rows, ordered by date)
+  API -> API : write CSV: date, student, halaqa, model,\namount, currency, status, gateway reference\n(escape cells starting with = + - @)
+  API --> Client : 200 text/csv\nContent-Disposition: attachment
+  Page --> Admin : file download
+end
+@enduml

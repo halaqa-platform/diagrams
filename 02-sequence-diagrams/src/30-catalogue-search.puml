@@ -1,0 +1,35 @@
+@startuml 30-catalogue-search
+!include _style.iuml
+title Catalogue search with filters
+
+actor "Logged-in user" as User
+box "Frontend (React)" #EEF4FB
+  participant "CataloguePage\n+ filter panel" as Page
+  participant "catalogueApi.ts" as Client
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+  participant "CatalogueEndpoints\nGET /catalogue/courses" as API
+end box
+database "SQL Server" as DB
+
+User -> Page : search text + filters\n(discipline, level, tags, provider,\nprice, schedule, page)
+Page -> Page : debounce typing; put filters in URL
+Page -> Client : searchCourses(params)
+Client -> API : GET /api/v1/catalogue/courses?q=&discipline=&level=&tagIds=&...
+alt not logged in
+  API --> Client : 401
+else
+  API -> API : validate every input first\n(q ≤ 100, ≤ 10 tags, known enums,\npage ≥ 1, pageSize 1–50)
+  alt invalid
+    API --> Client : 400 { field, message }
+  else providerType = Individual or price = paid
+    API --> Client : 200 empty page\n(no such halaqat exist yet)
+  else valid
+    API -> DB : Courses WHERE ArchivedAt IS NULL\n+ text in title / description / active tag\n+ discipline, level, any of tags\n+ schedule (morning < 12:00, afternoon < 17:00,\nevening, weekend = Fri/Sat)
+    API -> DB : COUNT + page, with tags, schedule\nand provider public name
+    API --> Client : 200 { items, page, pageSize, total }
+    note right of API : No teacher contact data,\nno member or enrollment lists.
+    Page --> User : result cards + pager
+  end
+end
+@enduml

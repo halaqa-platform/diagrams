@@ -1,0 +1,56 @@
+@startuml 34-join-request-decision
+!include _style.iuml
+title Student requests to join → teacher accepts or declines
+
+actor "Student" as Student
+actor "Teacher" as Teacher
+box "Frontend (React)" #EEF4FB
+  participant "HalaqaDetailsPage /\nJoinRequestsTab" as Page
+  participant "enrollmentsApi.ts" as Client
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+  participant "EnrollmentEndpoints\nPOST /courses/{id}/join-requests\nPOST /join-requests/{id}/decision" as API
+  participant "EnrollmentService" as Service
+end box
+database "SQL Server" as DB
+participant "Notification service" as Notify
+
+== Request ==
+Student -> Page : "Request to join" + optional message
+Page -> Client : requestToJoin(courseId, message)
+Client -> API : POST /api/v1/courses/{id}/join-requests
+API -> Service : same checks as 31\n(halaqa live, gender, no open enrollment)
+alt check fails
+  API --> Client : 403 / 409
+else ok
+  Service -> DB : INSERT enrollment (status = pending)
+  Service -> Notify : teacher: "New join request"
+  API --> Client : 201
+  Page --> Student : "Request sent"
+end
+
+== Decision ==
+Teacher -> Page : open join requests
+Page -> Client : decide(requestId, accept | decline, reason?)
+Client -> API : POST /api/v1/join-requests/{id}/decision
+API -> Service : DecideAsync
+Service -> DB : request on a halaqa the caller teaches?
+alt no
+  API --> Client : 404
+else not pending
+  API --> Client : 409
+else accept
+  Service -> DB : seat free?
+  alt full
+    API --> Client : 409 full
+  else
+    Service -> DB : status → active (or pending payment if paid)\ndecided_by, decided_at
+    Service -> Notify : student: "Accepted" (+ checkout link if paid)
+    API --> Client : 200
+  end
+else decline
+  Service -> DB : status → rejected, decided_by, reason
+  Service -> Notify : student: "Not accepted"
+  API --> Client : 200
+end
+@enduml
