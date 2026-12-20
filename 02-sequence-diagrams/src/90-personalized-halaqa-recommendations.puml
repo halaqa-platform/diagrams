@@ -1,0 +1,28 @@
+@startuml 90-personalized-halaqa-recommendations
+!include _style.iuml
+title Personalized halaqa recommendations
+actor "Student" as P0
+box "Frontend (React)" #EEF4FB
+participant "Home page" as P1
+participant "Home client" as P2
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+participant "Recommendations" as P3
+participant "Tag matching" as P4
+end box
+database "SQL Server" as P5
+P0 -> P1 : Open home page
+P1 -> P2 : Load recommendations
+P2 -> P3 : Request personalized list
+P3 -> P5 : Read interests, progress and exclusions
+P5 --> P3 : Return eligible candidates
+P3 -> P4 : Rank candidates and match tags
+P4 --> P3 : Return selections and tag-based reasons
+loop Each displayed halaqa
+P3 -> P5 : Log recommendation impression
+end
+P3 --> P2 : Return list and reasons
+P2 --> P1 : Render recommendations
+P1 --> P0 : Review suggestions
+caption Proposed | Integration unverified
+@enduml

@@ -1,4 +1,4 @@
-@startuml
+@startuml 11_RecitationAttempt
 skinparam backgroundColor white
 skinparam shadowing false
 skinparam defaultFontName Arial
@@ -8,16 +8,14 @@ skinparam state {
  FontColor #172033
 }
 skinparam ArrowColor #344054
-skinparam dpi 160
 title Recitation attempt
-[*] --> queued : upload [authorized student and valid audio\nand metadata] / store attempt and enqueue
-queued --> queued : recover unconfirmed enqueue [eligible\nNeedsEnqueue row] / enqueue and confirm
-queued --> processing : start job [expected state] / set start\ntime and job identity
-processing --> processing : retryable failure [budget remains and\nscheduling succeeds] / schedule after 5s\nor 15s
-processing --> processing : start delayed retry [expected state] /\nupdate job tracking
-processing --> completed : inference succeeds / save feedback and run\ncleanup rules
-processing --> failed : terminal error or retry exhaustion or\nscheduling failure / save failure and\nclean up audio
-processing --> failed : recover stale [age threshold, no feedback,\nsame ended or missing job] / clear job\nidentity
-completed --> [*]
-failed --> [*]
+[*] --> queued : Valid upload
+queued --> queued : Recover unconfirmed enqueue
+queued --> processing : Worker claims job
+processing --> processing : Retry after 5 s or 15 s
+processing --> completed : Save feedback
+processing --> failed : Terminal error, exhausted retries or stale job
+failed --> [*] : Failure recorded
+completed --> [*] : Apply cleanup policy
+caption Implemented | Backend worker
 @enduml

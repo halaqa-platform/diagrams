@@ -1,0 +1,34 @@
+@startuml 102-run-a-study-partner-session
+!include _style.iuml
+title Run a study-partner session
+actor "Student" as P0
+box "Frontend (React)" #EEF4FB
+participant "Partner page" as P1
+participant "Meeting client" as P2
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+participant "Partner service" as P3
+end box
+database "SQL Server" as P4
+actor "Partner" as P5
+P0 -> P1 : Start session
+P1 -> P2 : Submit partnership ID
+P2 -> P3 : Request meeting
+P3 -> P4 : Read partnership state
+P4 --> P3 : Return current state
+alt Link not accepted
+P3 --> P2 : Prevent session start
+P2 --> P1 : Explain pending acceptance
+else Active link
+P3 -> P5 : Invite partner
+P5 -> P3 : Join session
+P3 -> P4 : Record start time
+P3 --> P2 : Confirm session start
+P2 --> P1 : Open meeting
+P0 -> P1 : End meeting
+P1 -> P2 : Close session
+P2 -> P3 : Report session end
+P3 -> P4 : Save end time and duration
+end
+caption Proposed | Integration unverified
+@enduml

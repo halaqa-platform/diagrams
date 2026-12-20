@@ -1,0 +1,38 @@
+@startuml 75-low-confidence-and-service-failure
+!include _style.iuml
+title Low confidence and service failure
+actor "Student" as P0
+box "Frontend (React)" #EEF4FB
+participant "ResultsStep" as P1
+participant "analysis.ts" as P2
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+participant "Attempt API" as P3
+participant "Hangfire job" as P4
+end box
+participant "Tajweed AI" as P5
+P0 -> P1 : Submit recording
+P1 -> P3 : Request analysis through practice client
+P3 -> P4 : Start background job
+P4 -> P5 : Request analysis
+alt Analysis succeeds
+P5 --> P4 : Return errors with optional confidence
+P4 --> P3 : Make completed feedback available
+P1 -> P3 : Poll via practice client
+P3 --> P1 : Return result
+P1 -> P2 : Classify findings
+P2 --> P1 : Flag errors below 0.80 as uncertain
+P1 --> P0 : Distinguish possible mistakes visually
+else Retryable service failure
+loop At most two scheduled retries
+P4 -> P5 : Retry after 5 s and then 15 s
+end
+opt Failure persists
+P4 --> P3 : Record terminal failure
+P1 -> P3 : Poll via practice client
+P3 --> P1 : Return failed state
+P1 --> P0 : Offer another attempt
+end
+end
+caption Partial implementation | Live path optional
+@enduml

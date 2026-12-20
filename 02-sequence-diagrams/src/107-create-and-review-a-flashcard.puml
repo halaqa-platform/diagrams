@@ -1,0 +1,31 @@
+@startuml 107-create-and-review-a-flashcard
+!include _style.iuml
+title Create and review a flashcard
+actor "Student" as P0
+box "Frontend (React)" #EEF4FB
+participant "Card editor" as P1
+participant "Card client" as P2
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+participant "Flashcards" as P3
+end box
+database "SQL Server" as P4
+actor "Teacher" as P5
+P0 -> P1 : Enter prompt and answer
+P1 -> P2 : Submit card
+P2 -> P3 : Create flashcard
+P3 -> P4 : Save draft
+opt Approval required for this scope
+P3 -> P5 : Request review
+alt Approved
+P5 -> P3 : Approve card
+P3 -> P4 : Mark approved
+else Changes requested
+P5 -> P3 : Return feedback
+P3 -> P4 : Keep draft for revision
+end
+end
+P3 --> P2 : Return card status
+P2 --> P1 : Display decision
+caption Decision pending | Integration unverified
+@enduml

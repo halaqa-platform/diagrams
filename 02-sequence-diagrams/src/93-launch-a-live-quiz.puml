@@ -1,0 +1,32 @@
+@startuml 93-launch-a-live-quiz
+!include _style.iuml
+title Launch a live quiz
+actor "Teacher" as P0
+box "Frontend (React)" #EEF4FB
+participant "Quiz console" as P1
+participant "Quiz client" as P2
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+participant "Live quiz" as P3
+participant "Question bank" as P4
+end box
+actor "Students" as P5
+P0 -> P1 : Select quiz and launch
+P1 -> P2 : Submit quiz selection
+P2 -> P3 : Request live session
+P3 -> P4 : Validate supported questions
+alt Unsupported format
+P4 --> P3 : Return invalid question type
+P3 --> P2 : Reject launch
+P2 --> P1 : Explain allowed formats
+else Single choice or true or false
+P4 --> P3 : Return questions
+P3 -> P5 : Open lobby
+P5 -> P3 : Join live session
+P0 -> P1 : Start first question
+P1 -> P2 : Request opening
+P2 -> P3 : Open question with timer
+P3 -> P5 : Publish question and deadline
+end
+caption Proposed | Integration unverified
+@enduml

@@ -1,0 +1,27 @@
+@startuml 84-open-a-cited-source
+!include _style.iuml
+title Open a cited source
+actor "Student" as P0
+box "Frontend (React)" #EEF4FB
+participant "Answer view" as P1
+participant "Source viewer" as P2
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+participant "Source API" as P3
+end box
+participant "Trusted corpus" as P4
+P0 -> P1 : Select citation
+P1 -> P2 : Pass source ID and passage reference
+P2 -> P3 : Resolve cited passage
+P3 -> P4 : Look up trusted text
+alt Source available
+P4 --> P3 : Return passage and attribution
+P3 --> P2 : Return source details
+P2 --> P1 : Display original passage
+P1 --> P0 : Read supporting evidence
+else Unavailable
+P3 --> P2 : Report missing reference
+P2 --> P1 : Indicate unavailable source
+end
+caption Proposed | Integration unverified
+@enduml

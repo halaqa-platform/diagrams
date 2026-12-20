@@ -1,4 +1,4 @@
-@startuml
+@startuml 26_FriendRequest
 skinparam backgroundColor white
 skinparam shadowing false
 skinparam defaultFontName Arial
@@ -8,9 +8,12 @@ skinparam state {
  FontColor #172033
 }
 skinparam ArrowColor #344054
-skinparam dpi 160
-title Friend Request
-[*] --> Pending : send
-Pending --> Accepted : recipient accepts
-Pending --> Declined : recipient declines
+title Friend request and friendship
+[*] --> Pending : Eligible request
+Pending --> Accepted : Accept
+Pending --> Declined : Decline
+Declined --> [*] : Close
+Accepted --> Removed : Remove friendship
+Removed --> [*] : Close
+caption Proposed | Integration unverified
 @enduml

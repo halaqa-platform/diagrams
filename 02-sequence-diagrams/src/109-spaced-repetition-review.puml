@@ -1,0 +1,33 @@
+@startuml 109-spaced-repetition-review
+!include _style.iuml
+title Spaced repetition review
+actor "Student" as P0
+box "Frontend (React)" #EEF4FB
+participant "Review page" as P1
+participant "Card client" as P2
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+participant "Flashcards" as P3
+participant "Schedule" as P4
+end box
+database "SQL Server" as P5
+P0 -> P1 : Start review
+P1 -> P2 : Load due cards
+P2 -> P3 : Request review queue
+P3 -> P4 : Determine due items
+P4 -> P5 : Read schedule
+P5 --> P4 : Return due cards
+P4 --> P3 : Return review queue
+loop While cards remain
+P3 --> P2 : Return prompt
+P2 --> P1 : Show prompt
+P0 -> P1 : Reveal answer and rate recall
+P1 -> P2 : Submit recall rating
+P2 -> P3 : Record response
+P3 -> P4 : Calculate next review from recall
+P4 -> P5 : Save revised due date
+end
+P3 --> P2 : Return completion
+P2 --> P1 : Show review summary
+caption Decision pending | Integration unverified
+@enduml

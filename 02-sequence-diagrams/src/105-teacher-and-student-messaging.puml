@@ -1,0 +1,31 @@
+@startuml 105-teacher-and-student-messaging
+!include _style.iuml
+title Teacher and student messaging
+actor "Student" as P0
+box "Frontend (React)" #EEF4FB
+participant "Inbox" as P1
+participant "Message client" as P2
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+participant "Messaging" as P3
+end box
+database "SQL Server" as P4
+actor "Teacher" as P5
+actor "Academy admin" as P6
+P0 -> P1 : Compose message to teacher
+P1 -> P2 : Send in academy context
+P2 -> P3 : Submit teacher message
+P3 -> P4 : Persist academy- scoped thread
+P3 -> P5 : Deliver message
+P5 -> P3 : Reply
+P3 -> P4 : Store reply
+P3 --> P2 : Return conversation update
+P2 --> P1 : Display response
+opt Authorized academy oversight
+P6 -> P3 : Request teacher thread
+P3 -> P4 : Read thread within academy scope
+P4 --> P3 : Return permitted messages
+P3 -> P6 : Provide oversight view
+end
+caption Proposed | Integration unverified
+@enduml

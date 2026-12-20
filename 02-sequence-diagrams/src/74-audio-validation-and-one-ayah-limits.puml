@@ -1,0 +1,33 @@
+@startuml 74-audio-validation-and-one-ayah-limits
+!include _style.iuml
+title Audio validation and one-ayah limits
+actor "Student" as P0
+box "Frontend (React)" #EEF4FB
+participant "RecordStep" as P1
+participant "takeCheck.ts" as P2
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+participant "Upload validation" as P3
+participant "Analysis job" as P4
+end box
+participant "Tajweed AI" as P5
+P0 -> P1 : Finish a recording
+P1 -> P2 : Inspect levels and speech duration
+alt Local check fails
+P2 --> P1 : Return recording issue
+P1 --> P0 : Offer another take
+else Usable take in live mode
+P1 -> P3 : Submit one ayah
+alt File larger than 10 MiB
+P3 --> P1 : Reject oversized upload
+else Valid upload
+P3 -> P4 : Schedule analysis
+P4 -> P5 : Decode and evaluate recording
+P5 --> P4 : Return too_long, unclear_audio or ok
+P4 --> P3 : Persist the outcome
+P3 --> P1 : Return stored result on polling
+P1 --> P0 : Show outcome
+end
+end
+caption Partial implementation | Live path optional
+@enduml

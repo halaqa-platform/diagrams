@@ -1,0 +1,39 @@
+@startuml 96-find-a-peer-and-request-friendship
+!include _style.iuml
+title Find a peer and request friendship
+actor "Student" as P0
+box "Frontend (React)" #EEF4FB
+participant "Friends page" as P1
+participant "Social client" as P2
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+participant "Friend service" as P3
+participant "Privacy rules" as P4
+end box
+actor "Peer" as P5
+alt Exact username
+P0 -> P1 : Enter full username
+else Shared halaqa
+P0 -> P1 : Browse eligible classmates
+end
+P1 -> P2 : Search students
+P2 -> P3 : Request candidates
+P3 -> P4 : Apply same-gender and discovery restrictions
+P4 --> P3 : Return eligible profiles
+P3 --> P2 : Return filtered results
+P2 --> P1 : Display candidates
+P0 -> P1 : Choose peer
+P1 -> P2 : Request friendship
+P2 -> P3 : Send invitation
+P3 -> P4 : Check who_can_add_me
+alt Allowed
+P3 -> P5 : Deliver pending request
+P5 -> P3 : Accept or decline
+P3 --> P2 : Return relationship state
+P2 --> P1 : Display new state
+else Restricted
+P3 --> P2 : Decline invitation
+P2 --> P1 : Disable request
+end
+caption Proposed | Integration unverified
+@enduml

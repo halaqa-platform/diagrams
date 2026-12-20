@@ -1,0 +1,30 @@
+@startuml 86-enrollment-filtered-material-answers
+!include _style.iuml
+title Enrollment-filtered material answers
+actor "Student" as P0
+box "Frontend (React)" #EEF4FB
+participant "Chat view" as P1
+participant "Chat client" as P2
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+participant "Chat endpoint" as P3
+participant "Enrollment check" as P4
+end box
+participant "Material index" as P5
+P0 -> P1 : Ask about halaqa material
+P1 -> P2 : Include selected halaqa
+P2 -> P3 : Submit question
+P3 -> P4 : Verify active enrollment
+alt No access
+P4 --> P3 : Deny access
+P3 --> P2 : Stop before material retrieval
+P2 --> P1 : Show access restriction
+else Enrolled
+P4 --> P3 : Return authorized scope
+P3 -> P5 : Search within permitted materials
+P5 --> P3 : Return relevant excerpts
+P3 --> P2 : Return supported answer or insufficient evidence
+P2 --> P1 : Render response
+end
+caption Proposed | Integration unverified
+@enduml

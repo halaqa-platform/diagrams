@@ -1,0 +1,35 @@
+@startuml 73-practice-recitation-and-ai-feedback
+!include _style.iuml
+title Practice recitation and AI feedback
+actor "Student" as P0
+box "Frontend (React)" #EEF4FB
+participant "PracticeFlow" as P1
+participant "practice/api.ts" as P2
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+participant "Tajweed endpoints" as P3
+participant "Hangfire job" as P4
+end box
+database "SQL Server" as P5
+participant "Tajweed AI" as P6
+P0 -> P1 : Record one ayah and select check type
+P1 -> P2 : Analyse the take
+alt Sample mode by default
+P2 --> P1 : Return built-in feedback
+else Live analysis enabled
+P2 -> P3 : POST /tajweed/attempts with WAV and ayah
+P3 -> P5 : Save queued attempt and stage audio separately
+P3 -> P4 : Enqueue analysis
+P3 --> P2 : 202 Accepted and attempt ID
+P4 -> P6 : Send audio, ayah and anonymous request ID
+P6 --> P4 : Return status, words and errors
+P4 -> P5 : Save feedback and mark completed
+loop Until terminal state or timeout
+P2 -> P3 : GET /tajweed/attempts/{id}
+P3 --> P2 : Return state and available result
+end
+P2 --> P1 : Map feedback to the selected check
+end
+P1 --> P0 : Display recitation notes
+caption Partial implementation | Live path optional
+@enduml

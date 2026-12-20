@@ -1,0 +1,33 @@
+@startuml 87-generate-a-study-summary-or-practice-quiz
+!include _style.iuml
+title Generate a study summary or practice quiz
+actor "Student" as P0
+box "Frontend (React)" #EEF4FB
+participant "Study view" as P1
+participant "Chat client" as P2
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+participant "Chat endpoint" as P3
+participant "Access policy" as P4
+end box
+participant "Generator" as P5
+P0 -> P1 : Select material and task
+P1 -> P2 : Submit study request
+P2 -> P3 : Send task and scope
+P3 -> P4 : Check enrollment and source access
+alt Access denied
+P3 --> P2 : Decline generation
+P2 --> P1 : Display access restriction
+else Authorized material
+P4 --> P3 : Return permitted content
+alt Summary requested
+P3 -> P5 : Summarize supplied material
+else Practice quiz requested
+P3 -> P5 : Generate practice questions
+end
+P5 --> P3 : Return study aid
+P3 --> P2 : Return output
+P2 --> P1 : Display study aid
+end
+caption Proposed | Integration unverified
+@enduml

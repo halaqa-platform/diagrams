@@ -1,0 +1,23 @@
+@startuml 77-access-control-for-private-tajweed-results
+!include _style.iuml
+title Access control for private Tajweed results
+actor "Teacher or admin" as P0
+box "Frontend (React)" #EEF4FB
+participant "Client" as P1
+participant "HTTP request" as P2
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+participant "Student policy" as P3
+end box
+P0 -> P1 : Request private results
+P1 -> P2 : Send authenticated request
+P2 -> P3 : GET /tajweed/progress or /tajweed/attempts
+alt Identity missing or invalid
+P3 --> P2 : 401 Unauthorized
+else Authenticated non-student
+P3 --> P2 : 403 Forbidden
+P2 --> P1 : Return access error
+P1 --> P0 : Display denial without exposing results
+end
+caption Implemented | Backend only
+@enduml

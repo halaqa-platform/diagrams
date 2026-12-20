@@ -1,0 +1,28 @@
+@startuml 100-route-a-user-or-message-report
+!include _style.iuml
+title Route a user or message report
+actor "Student" as P0
+box "Frontend (React)" #EEF4FB
+participant "Report form" as P1
+participant "Safety client" as P2
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+participant "Report service" as P3
+participant "Memberships" as P4
+end box
+actor "Reviewer" as P5
+P0 -> P1 : Select user or message and reason
+P1 -> P2 : Submit report
+P2 -> P3 : Send report details
+P3 -> P4 : Find shared academies
+P4 --> P3 : Return overlap
+alt Shared academy exists
+P3 -> P5 : Route to shared academy administrators
+else No shared academy
+P3 -> P5 : Route to system administrator
+end
+P3 --> P2 : Confirm receipt
+P2 --> P1 : Show submission confirmation
+P5 -> P3 : Dismiss or take action
+caption Proposed | Integration unverified
+@enduml

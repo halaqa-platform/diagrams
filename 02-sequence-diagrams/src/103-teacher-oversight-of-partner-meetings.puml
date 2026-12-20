@@ -1,0 +1,29 @@
+@startuml 103-teacher-oversight-of-partner-meetings
+!include _style.iuml
+title Teacher oversight of partner meetings
+actor "Teacher" as P0
+box "Frontend (React)" #EEF4FB
+participant "Oversight view" as P1
+participant "Meeting client" as P2
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+participant "Partner service" as P3
+participant "Access policy" as P4
+end box
+database "SQL Server" as P5
+P0 -> P1 : Open partnership activity
+P1 -> P2 : Request session history
+P2 -> P3 : Submit partnership ID
+P3 -> P4 : Check teacher relationship
+alt Recommending or selected halaqa teacher
+P4 --> P3 : Permit timing data only
+P3 -> P5 : Select start, end and duration
+P5 --> P3 : Return limited metadata
+P3 --> P2 : Return session timing
+P2 --> P1 : Show oversight summary
+else Unrelated teacher
+P3 --> P2 : Deny access
+P2 --> P1 : Display access restriction
+end
+caption Proposed | Integration unverified
+@enduml

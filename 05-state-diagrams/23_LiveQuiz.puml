@@ -1,4 +1,4 @@
-@startuml
+@startuml 23_LiveQuiz
 skinparam backgroundColor white
 skinparam shadowing false
 skinparam defaultFontName Arial
@@ -8,11 +8,12 @@ skinparam state {
  FontColor #172033
 }
 skinparam ArrowColor #344054
-skinparam dpi 160
-title Live Quiz
-[*] --> Lobby : launch
-Lobby --> QuestionOpen : open question
-QuestionOpen --> QuestionClosed : close question
-QuestionClosed --> QuestionOpen : next question
-QuestionClosed --> Finished : end quiz
+title Live quiz
+[*] --> Lobby : Launch
+Lobby --> QuestionOpen : Open first question
+QuestionOpen --> QuestionClosed : Answer window closes
+QuestionClosed --> QuestionOpen : Next question
+QuestionClosed --> Finished : End after final question
+Finished --> [*] : Finalize
+caption Proposed | Integration unverified
 @enduml

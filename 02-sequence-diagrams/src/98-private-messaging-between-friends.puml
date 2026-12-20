@@ -1,0 +1,29 @@
+@startuml 98-private-messaging-between-friends
+!include _style.iuml
+title Private messaging between friends
+actor "Student" as P0
+box "Frontend (React)" #EEF4FB
+participant "Inbox" as P1
+participant "Message client" as P2
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+participant "Messaging" as P3
+participant "Relationships" as P4
+end box
+actor "Friend" as P5
+P0 -> P1 : Send direct message
+P1 -> P2 : Submit recipient and text
+P2 -> P3 : Send message
+P3 -> P4 : Check friendship and blocking
+alt Not friends or blocked
+P3 --> P2 : Reject message
+P2 --> P1 : Display contact restriction
+else Eligible friends
+P4 --> P3 : Confirm private channel
+P3 -> P5 : Deliver private message
+P5 -> P3 : Reply under the same restrictions
+P3 --> P2 : Return conversation update
+P2 --> P1 : Show private thread
+end
+caption Proposed | Integration unverified
+@enduml

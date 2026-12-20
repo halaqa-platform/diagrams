@@ -1,0 +1,26 @@
+@startuml 91-refresh-recommendations-after-progress
+!include _style.iuml
+title Refresh recommendations after progress
+actor "Student" as P0
+box "Frontend (React)" #EEF4FB
+participant "Learning view" as P1
+participant "Learning client" as P2
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+participant "Progress service" as P3
+participant "Recommendations" as P4
+end box
+database "SQL Server" as P5
+P0 -> P1 : Complete learning activity
+P1 -> P2 : Record progress
+P2 -> P3 : Submit activity
+P3 -> P5 : Persist progress
+P5 --> P3 : Confirm update
+P3 -> P4 : Make updated signals available
+P4 -> P5 : Read latest preferences and exclusions
+P5 --> P4 : Return eligible candidates
+P4 --> P2 : Return refreshed suggestions when requested
+P2 --> P1 : Replace outdated list
+P1 --> P0 : View updated recommendations
+caption Proposed | Integration unverified
+@enduml

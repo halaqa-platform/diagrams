@@ -1,0 +1,34 @@
+@startuml 79-from-memory-assessment
+!include _style.iuml
+title From-memory assessment
+actor "Student" as P0
+box "Frontend (React)" #EEF4FB
+participant "AssessmentFlow" as P1
+participant "practice/api.ts" as P2
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+participant "Attempt API" as P3
+participant "Analysis job" as P4
+end box
+participant "Tajweed AI" as P5
+P0 -> P1 : Choose a passage and start
+P1 --> P0 : Hide reference text
+loop Each ayah in the passage
+P0 -> P1 : Recite from memory
+P1 -> P2 : Analyse take
+alt Sample mode
+P2 --> P1 : Return sample result
+else Live mode
+P2 -> P3 : Upload ayah recording
+P3 -> P4 : Schedule analysis
+P4 -> P5 : Compare recording with reference
+P5 --> P4 : Return word-level findings
+P4 --> P3 : Save result
+P2 -> P3 : Poll attempt by ID
+P3 --> P2 : Return completed result
+P2 --> P1 : Return analysis
+end
+P1 --> P0 : Reveal corrections and score
+end
+caption Partial implementation | Live path optional
+@enduml

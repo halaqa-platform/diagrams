@@ -1,4 +1,4 @@
-@startuml
+@startuml 12_StudentOnboarding
 skinparam backgroundColor white
 skinparam shadowing false
 skinparam defaultFontName Arial
@@ -8,15 +8,12 @@ skinparam state {
  FontColor #172033
 }
 skinparam ArrowColor #344054
-skinparam dpi 160
-title Student preference onboarding
-[*] --> NotStarted : load [existing student and no row] /\nreturn computed default
-NotStarted --> Skipped : skip [existing student and no row] /\npersist Skipped
-NotStarted --> Completed : save [valid preferences] / persist data\nand completion
-Skipped --> Completed : save [valid preferences] / persist\ncompletion
-Skipped --> Skipped : repeat skip / return existing status
-Completed --> Completed : update [valid preferences] or repeat skip\n/ retain completion timestamp
-note right of NotStarted
-No matching persisted enum value.
-end note
+title Student onboarding
+[*] --> NotStarted : No saved row
+NotStarted --> Skipped : Skip
+NotStarted --> Completed : Save valid preferences
+Skipped --> Completed : Save valid preferences
+Skipped --> Skipped : Repeat skip
+Completed --> Completed : Edit or skip again
+caption Implemented | Matching API contracts
 @enduml

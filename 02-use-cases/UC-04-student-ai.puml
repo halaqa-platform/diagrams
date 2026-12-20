@@ -1,0 +1,27 @@
+@startuml UC-04-student-ai
+left to right direction
+skinparam shadowing false
+title Student AI and Quran practice
+actor "Student" as Student
+rectangle Halaqa {
+ usecase "Practise Tajweed or Tarteel" as U00
+ usecase "Recite from memory" as U01
+ usecase "Review private feedback and history" as U02
+ usecase "Browse Tajweed rules" as U10
+ usecase "Explore color-coded verses" as U11
+ usecase "Filter highlights by rule" as U12
+ usecase "Ask about a verse or material" as U20
+ usecase "Open cited sources" as U21
+ usecase "Reopen a conversation" as U22
+}
+Student --> U00
+Student --> U01
+Student --> U02
+Student --> U10
+Student --> U11
+Student --> U12
+Student --> U20
+Student --> U21
+Student --> U22
+caption Partial implementation | Integration unverified
+@enduml

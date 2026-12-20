@@ -1,0 +1,33 @@
+@startuml 83-reopen-a-conversation
+!include _style.iuml
+title Reopen a conversation
+actor "Student" as P0
+box "Frontend (React)" #EEF4FB
+participant "Chat history" as P1
+participant "Chat client" as P2
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+participant "Conversation API" as P3
+end box
+database "SQL Server" as P4
+P0 -> P1 : Open chat history
+P1 -> P2 : Request my conversations
+P2 -> P3 : List owned threads
+P3 -> P4 : Select by authenticated owner
+P4 --> P3 : Return thread summaries
+P3 --> P2 : Return conversation list
+P2 --> P1 : Render list
+P0 -> P1 : Choose a conversation
+P1 -> P2 : Load selected thread
+P2 -> P3 : Request conversation by ID
+P3 -> P4 : Find thread for this owner
+alt Owned thread
+P4 --> P3 : Return ordered messages and sources
+P3 --> P2 : Return conversation
+P2 --> P1 : Restore discussion
+else No accessible thread
+P3 --> P2 : Return unavailable
+P2 --> P1 : Display unavailable state
+end
+caption Proposed | Integration unverified
+@enduml

@@ -1,0 +1,25 @@
+@startuml 97-publish-student-availability
+!include _style.iuml
+title Publish student availability
+actor "Student" as P0
+box "Frontend (React)" #EEF4FB
+participant "Profile" as P1
+participant "Profile client" as P2
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+participant "Presence" as P3
+participant "Visibility rules" as P4
+end box
+actor "Friends" as P5
+P0 -> P1 : Choose availability
+P1 -> P2 : Send Available, Do Not Disturb or Offline
+P2 -> P3 : Update presence
+P3 -> P4 : Resolve permitted friends
+P4 --> P3 : Return recipients
+loop Each permitted friend
+P3 -> P5 : Publish current status
+end
+P3 --> P2 : Confirm update
+P2 --> P1 : Show selected presence
+caption Proposed | Integration unverified
+@enduml

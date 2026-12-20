@@ -1,0 +1,23 @@
+@startuml 78-explore-a-color-coded-tajweed-rule
+!include _style.iuml
+title Explore a color-coded Tajweed rule
+actor "Student" as P0
+box "Frontend (React)" #EEF4FB
+participant "RecordStep" as P1
+participant "RulesPanel" as P2
+end box
+participant "Rule annotations" as P3
+P0 -> P1 : Open the recitation text
+P1 -> P3 : Load verse annotations
+P3 --> P1 : Return marked spans and categories
+P1 -> P2 : Present applicable rules
+P0 -> P2 : Select a rule
+P2 --> P1 : Notify parent of the selected index
+P1 --> P0 : Highlight corresponding text
+opt Selection cleared
+P0 -> P2 : Select the same rule again
+P2 --> P1 : Clear selected index
+P1 --> P0 : Restore default highlighting
+end
+caption Partial implementation | Frontend only
+@enduml

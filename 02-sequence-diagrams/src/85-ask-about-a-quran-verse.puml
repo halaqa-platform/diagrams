@@ -1,0 +1,23 @@
+@startuml 85-ask-about-a-quran-verse
+!include _style.iuml
+title Ask about a Quran verse
+actor "Student" as P0
+box "Frontend (React)" #EEF4FB
+participant "Quran reader" as P1
+participant "Chat view" as P2
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+participant "Chat endpoint" as P3
+end box
+participant "Answer pipeline" as P4
+P0 -> P1 : Choose Ask about this ayah
+P1 -> P2 : Pass surah and ayah reference
+P2 --> P0 : Show selected verse
+P0 -> P2 : Enter question
+P2 -> P3 : Submit question with verse context
+P3 -> P4 : Retrieve evidence and generate answer
+P4 --> P3 : Return answer or refusal
+P3 --> P2 : Return response and valid sources
+P2 --> P0 : Display response beside verse
+caption Proposed | Integration unverified
+@enduml

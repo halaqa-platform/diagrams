@@ -1,0 +1,30 @@
+@startuml 94-timed-answers-and-live-standings
+!include _style.iuml
+title Timed answers and live standings
+actor "Student" as P0
+box "Frontend (React)" #EEF4FB
+participant "Quiz screen" as P1
+participant "Quiz client" as P2
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+participant "Live quiz" as P3
+participant "Scoring" as P4
+end box
+participant "Leaderboard" as P5
+P0 -> P1 : Select answer
+P1 -> P2 : Submit choice
+P2 -> P3 : Send question and choice
+alt Question closed or deadline passed
+P3 --> P2 : Reject late response
+P2 --> P1 : Show closed question
+else Within time limit
+P3 -> P4 : Evaluate answer and response time
+P4 --> P3 : Return earned points and speed bonus
+P3 -> P5 : Update live score only
+P5 --> P3 : Return new standings
+P3 --> P2 : Publish current ranking
+P2 --> P1 : Refresh scoreboard
+P1 --> P0 : View points and position
+end
+caption Proposed | Integration unverified
+@enduml

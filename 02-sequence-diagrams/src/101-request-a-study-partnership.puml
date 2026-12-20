@@ -1,0 +1,37 @@
+@startuml 101-request-a-study-partnership
+!include _style.iuml
+title Request a study partnership
+actor "Student" as P0
+box "Frontend (React)" #EEF4FB
+participant "Partner page" as P1
+participant "Social client" as P2
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+participant "Partner service" as P3
+participant "Eligibility" as P4
+end box
+actor "Invitee" as P5
+alt Direct invitation
+P0 -> P1 : Select a peer
+else Teacher recommendation
+P0 -> P1 : Open suggested pairing
+end
+P1 -> P2 : Submit invitation
+P2 -> P3 : Request partnership
+P3 -> P4 : Check eligibility and matching preferences
+alt Eligible
+P3 -> P5 : Send pending invitation
+alt Invitee accepts
+P5 -> P3 : Accept request
+P3 --> P2 : Return active link
+else Invitee declines
+P5 -> P3 : Decline request
+P3 --> P2 : Return declined state
+end
+P2 --> P1 : Show decision
+else Ineligible
+P3 --> P2 : Reject request
+P2 --> P1 : Explain restriction
+end
+caption Decision pending | Integration unverified
+@enduml

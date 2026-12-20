@@ -1,0 +1,29 @@
+@startuml 95-cumulative-halaqa-leaderboard
+!include _style.iuml
+title Cumulative halaqa leaderboard
+actor "Student" as P0
+box "Frontend (React)" #EEF4FB
+participant "Halaqa page" as P1
+participant "Quiz client" as P2
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+participant "Leaderboard" as P3
+participant "Ranking" as P4
+end box
+database "SQL Server" as P5
+P0 -> P1 : Open leaderboard
+P1 -> P2 : Request halaqa standings
+P2 -> P3 : Send halaqa identifier
+P3 -> P5 : Read live quiz scores for this halaqa
+P5 --> P3 : Return eligible results
+alt Results available
+P3 -> P4 : Aggregate and rank by student
+P4 --> P3 : Return ordered standings
+P3 --> P2 : Return rankings
+P2 --> P1 : Render cumulative leaderboard
+else No results
+P3 --> P2 : Return empty list
+P2 --> P1 : Show empty state
+end
+caption Proposed | Integration unverified
+@enduml

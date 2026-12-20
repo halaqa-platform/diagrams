@@ -1,0 +1,28 @@
+@startuml 108-assign-a-flashcard-deck
+!include _style.iuml
+title Assign a flashcard deck
+actor "Teacher" as P0
+box "Frontend (React)" #EEF4FB
+participant "Deck editor" as P1
+participant "Deck client" as P2
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+participant "Flashcards" as P3
+participant "Access policy" as P4
+end box
+actor "Learners" as P5
+P0 -> P1 : Choose deck and recipients
+P1 -> P2 : Select course, halaqa or student
+P2 -> P3 : Submit assignment
+P3 -> P4 : Check teacher permissions
+alt Authorized
+P4 --> P3 : Return recipient scope
+P3 -> P5 : Make deck available
+P3 --> P2 : Confirm assignment
+P2 --> P1 : Show assigned deck
+else Unauthorized
+P3 --> P2 : Reject assignment
+P2 --> P1 : Display restriction
+end
+caption Decision pending | Integration unverified
+@enduml

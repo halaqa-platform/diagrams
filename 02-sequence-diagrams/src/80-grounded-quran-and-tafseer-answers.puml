@@ -1,0 +1,31 @@
+@startuml 80-grounded-quran-and-tafseer-answers
+!include _style.iuml
+title Grounded Quran and Tafseer answers
+actor "Student" as P0
+box "Frontend (React)" #EEF4FB
+participant "Chat view" as P1
+participant "Chat client" as P2
+end box
+box "AI pipeline" #FBF5EA
+participant "Question pipeline" as P3
+end box
+participant "Retriever" as P4
+participant "Ollama" as P5
+P0 -> P1 : Ask a question
+P1 -> P2 : Include verse or conversation context
+P2 -> P3 : Forward question
+P3 -> P4 : Retrieve trusted passages
+P4 --> P3 : Return ranked passages and source labels
+P3 -> P5 : Generate answer using retrieved evidence
+P5 --> P3 : Return answer or refusal
+alt Valid answer and citations
+P3 -> P5 : Verify factual support
+P5 --> P3 : Return verification verdict
+P3 --> P2 : Return verified response or verification failure
+else Insufficient or unrelated evidence
+P3 --> P2 : Return refusal
+end
+P2 --> P1 : Present result with available sources
+P1 --> P0 : Review answer
+caption Partial implementation | Python pipeline only
+@enduml

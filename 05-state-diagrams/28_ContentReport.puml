@@ -1,4 +1,4 @@
-@startuml
+@startuml 28_ContentReport
 skinparam backgroundColor white
 skinparam shadowing false
 skinparam defaultFontName Arial
@@ -8,9 +8,11 @@ skinparam state {
  FontColor #172033
 }
 skinparam ArrowColor #344054
-skinparam dpi 160
-title Content Report
-[*] --> Pending : submit report
-Pending --> Resolved : authorized reviewer acts
-Pending --> Dismissed : authorized reviewer dismisses
+title Content report
+[*] --> open : Submit report
+open --> action_taken : Take action
+open --> dismissed : Dismiss
+dismissed --> [*] : Close
+action_taken --> [*] : Close
+caption Proposed | Integration unverified
 @enduml

@@ -1,0 +1,27 @@
+@startuml 88-delete-a-conversation-and-its-citations
+!include _style.iuml
+title Delete a conversation and its citations
+actor "Student" as P0
+box "Frontend (React)" #EEF4FB
+participant "Chat history" as P1
+participant "Chat client" as P2
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+participant "Conversation API" as P3
+end box
+database "SQL Server" as P4
+P0 -> P1 : Select conversation to delete
+P1 -> P2 : Delete selected thread
+P2 -> P3 : Request deletion
+P3 -> P4 : Find conversation by ID and owner
+alt Owned conversation
+P3 -> P4 : Delete thread and cascade to messages and citations
+P4 --> P3 : Confirm deletion
+P3 --> P2 : Return success
+P2 --> P1 : Remove thread from history
+else Missing or inaccessible
+P3 --> P2 : Report unavailable without deletion
+P2 --> P1 : Keep unrelated conversations intact
+end
+caption Proposed | Integration unverified
+@enduml

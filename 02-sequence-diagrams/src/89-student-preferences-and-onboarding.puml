@@ -1,0 +1,44 @@
+@startuml 89-student-preferences-and-onboarding
+!include _style.iuml
+title Student preferences and onboarding
+actor "Student" as P0
+box "Frontend (React)" #EEF4FB
+participant "OnboardingPage" as P1
+participant "onboarding/api.ts" as P2
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+participant "Preference API" as P3
+participant "Preference service" as P4
+end box
+database "SQL Server" as P5
+P0 -> P1 : Open onboarding
+P1 -> P2 : Request current status
+P2 -> P3 : GET /students/me/onboarding
+P3 -> P4 : Resolve stored or default state
+P4 --> P3 : Return onboarding status
+P3 --> P2 : Return current state
+P2 --> P1 : Display applicable step
+alt Save interests
+P0 -> P1 : Select preferences
+P1 -> P2 : savePreferences
+P2 -> P3 : PUT /students/me/preferences
+P3 -> P4 : Validate selected options
+alt Valid
+P4 -> P5 : Save choices and mark Completed
+P4 --> P3 : Return saved preferences
+P3 --> P2 : Return preferences
+P2 --> P1 : Continue to student home
+else Invalid
+P3 --> P2 : Return validation errors
+P2 --> P1 : Highlight affected fields
+end
+else Skip for now
+P1 -> P2 : skipOnboarding
+P2 -> P3 : POST /students/me/on boarding/skip
+P3 -> P4 : Preserve existing state or set Skipped
+P4 -> P5 : Persist first skip if needed
+P3 --> P2 : Return resulting status
+P2 --> P1 : Continue
+end
+caption Implemented | Matching API contracts
+@enduml

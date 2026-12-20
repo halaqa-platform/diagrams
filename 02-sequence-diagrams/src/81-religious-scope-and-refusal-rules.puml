@@ -1,0 +1,31 @@
+@startuml 81-religious-scope-and-refusal-rules
+!include _style.iuml
+title Religious scope and refusal rules
+actor "Student" as P0
+box "Frontend (React)" #EEF4FB
+participant "Chat view" as P1
+participant "Chat client" as P2
+end box
+box "AI pipeline" #FBF5EA
+participant "Answer pipeline" as P3
+end box
+participant "Retriever" as P4
+participant "Model" as P5
+P0 -> P1 : Ask a question
+P1 -> P2 : Submit prompt
+P2 -> P3 : Forward question
+P3 -> P4 : Retrieve curated evidence
+P4 --> P3 : Return passages
+P3 -> P5 : Apply answer constraints
+alt Outside permitted scope
+P5 --> P3 : OUT_OF_SCOPE
+else Insufficient support
+P5 --> P3 : NOT_FOUND
+else Supported question
+P5 --> P3 : Return answer and citations
+end
+P3 --> P2 : Validate response format
+P2 --> P1 : Display validated outcome
+P1 --> P0 : Read answer or refusal
+caption Partial implementation | Python pipeline only
+@enduml

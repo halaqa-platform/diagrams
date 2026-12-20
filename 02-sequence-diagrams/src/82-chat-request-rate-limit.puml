@@ -1,0 +1,31 @@
+@startuml 82-chat-request-rate-limit
+!include _style.iuml
+title Chat request rate limit
+actor "Student" as P0
+box "Frontend (React)" #EEF4FB
+participant "Chat view" as P1
+participant "Chat client" as P2
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+participant "Chat endpoint" as P3
+participant "Quota policy" as P4
+end box
+participant "Answer pipeline" as P5
+P0 -> P1 : Send question
+P1 -> P2 : Submit message
+P2 -> P3 : Request an answer
+P3 -> P4 : Check remaining allowance
+alt Limit exhausted
+P4 --> P3 : Deny request
+P3 --> P2 : Return rate-limit response
+P2 --> P1 : Provide retry guidance
+P1 --> P0 : Display temporary restriction
+else Within allowance
+P4 --> P3 : Permit request
+P3 -> P5 : Run grounded answer flow
+P5 --> P3 : Return outcome
+P3 --> P2 : Return answer
+P2 --> P1 : Render response
+end
+caption Proposed | Integration unverified
+@enduml
