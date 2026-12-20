@@ -13,7 +13,7 @@ title Friend request and friendship
 Pending --> Accepted : Accept
 Pending --> Declined : Decline
 Declined --> [*] : Close
-Accepted --> Removed : Remove friendship
+Accepted --> Removed : Unfriend or block
 Removed --> [*] : Close
 caption Proposed | Integration unverified
 @enduml

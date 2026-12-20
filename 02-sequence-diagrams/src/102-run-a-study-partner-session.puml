@@ -1,34 +1,48 @@
 @startuml 102-run-a-study-partner-session
 !include _style.iuml
-title Run a study-partner session
+title Join an in-platform partner session
 actor "Student" as P0
 box "Frontend (React)" #EEF4FB
-participant "Partner page" as P1
-participant "Meeting client" as P2
+participant "Session screen" as P1
+participant "Session client" as P2
 end box
 box "Backend (ASP.NET Core)" #FBF5EA
-participant "Partner service" as P3
+participant "Session API" as P3
+participant "Session service" as P4
 end box
-database "SQL Server" as P4
-actor "Partner" as P5
-P0 -> P1 : Start session
-P1 -> P2 : Submit partnership ID
-P2 -> P3 : Request meeting
-P3 -> P4 : Read partnership state
-P4 --> P3 : Return current state
-alt Link not accepted
-P3 --> P2 : Prevent session start
-P2 --> P1 : Explain pending acceptance
-else Active link
-P3 -> P5 : Invite partner
-P5 -> P3 : Join session
-P3 -> P4 : Record start time
-P3 --> P2 : Confirm session start
-P2 --> P1 : Open meeting
-P0 -> P1 : End meeting
-P1 -> P2 : Close session
-P2 -> P3 : Report session end
-P3 -> P4 : Save end time and duration
+database "SQL Server" as P5
+participant "Session provider" as P6
+P0 -> P1 : Join partner session
+P1 -> P2 : Request session access
+P2 -> P3 : Submit session ID
+P3 -> P4 : Check caller and session
+P4 -> P5 : Load partner pair, link state and session availability
+P5 --> P4 : Return access details
+alt Participant in accepted pair and session available
+P4 -> P6 : Request meeting credentials
+alt Provider available
+P6 --> P4 : Return meeting access
+P4 --> P3 : Authorize join
+P3 --> P2 : Return join details
+P2 --> P1 : Open meeting inside Athar
+P1 --> P0 : Display session
+P4 -> P5 : Record attendance and start time
+opt Session finishes
+P1 -> P2 : End meeting
+P2 -> P3 : Submit session end
+P3 -> P4 : Finalize session
+P4 -> P5 : Save end time and duration
 end
-caption Proposed | Integration unverified
+else Provider unavailable
+P6 --> P4 : Report service failure
+P4 --> P3 : Return unavailable
+P3 --> P2 : Return failure
+P2 --> P1 : Offer retry
+end
+else No access
+P4 --> P3 : Deny meeting details
+P3 --> P2 : Return restriction
+P2 --> P1 : Explain unavailable session
+end
+caption Design confirmed | Integration unverified
 @enduml

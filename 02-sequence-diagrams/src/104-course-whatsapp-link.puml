@@ -1,0 +1,55 @@
+@startuml 104-course-whatsapp-link
+!include _style.iuml
+title Course WhatsApp invitation link
+actor "Student" as P0
+box "Frontend (React)" #EEF4FB
+participant "Course page" as P1
+participant "Course client" as P2
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+participant "Course service" as P3
+participant "Access policy" as P4
+end box
+database "SQL Server" as P5
+actor "Link manager" as P6
+participant "WhatsApp" as P7
+opt Create or replace the link
+P6 -> P1 : Enter invitation URL
+P1 -> P2 : Submit course and URL
+P2 -> P3 : Request link update
+P3 -> P4 : Verify course ownership and role
+alt Course academy admin or independent course owner
+P4 --> P3 : Authorize update
+P3 -> P5 : Save link for this course
+P3 --> P2 : Confirm update
+P2 --> P1 : Show saved state
+else Unauthorized manager
+P4 --> P3 : Deny update
+P3 --> P2 : Reject update
+P2 --> P1 : Show restriction
+end
+end
+P0 -> P1 : Request WhatsApp invitation
+P1 -> P2 : Load course link
+P2 -> P3 : Request link for current student
+P3 -> P4 : Check active enrollment in this course
+alt Not enrolled
+P4 --> P3 : Decline access
+P3 --> P2 : Deny without disclosing URL
+P2 --> P1 : Hide invitation
+else Enrolled
+P4 --> P3 : Confirm enrollment
+P3 -> P5 : Read current invitation link
+P5 --> P3 : Return link if configured
+alt Link available
+P3 --> P2 : Return invitation URL
+P2 --> P1 : Display Join button
+P0 -> P1 : Select Join
+P1 -> P7 : Open external WhatsApp invitation
+else No link configured
+P3 --> P2 : Report unavailable
+P2 --> P1 : Hide Join button
+end
+end
+caption Design confirmed | Integration unverified
+@enduml

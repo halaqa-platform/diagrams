@@ -9,11 +9,13 @@ skinparam state {
 }
 skinparam ArrowColor #344054
 title Study partner link
-[*] --> Pending : Invite partner
-Pending --> Accepted : Accept
-Pending --> Declined : Decline
+state Pending
+note right of Pending : Same-gender friends with a shared course, group or teacher recommendation.
+[*] --> Pending : Eligible pair
+Pending --> Accepted : Invitee accepts
+Pending --> Declined : Invitee declines
 Declined --> [*] : Close
-Accepted --> Ended : End partnership
+Accepted --> Ended : Either partner ends
 Ended --> [*] : Close
-caption Decision pending | Integration unverified
+caption Design confirmed | Integration unverified
 @enduml

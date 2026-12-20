@@ -1,28 +1,43 @@
 @startuml 108-assign-a-flashcard-deck
 !include _style.iuml
-title Assign a flashcard deck
+title Assign a deck and view learner progress
 actor "Teacher" as P0
 box "Frontend (React)" #EEF4FB
-participant "Deck editor" as P1
+participant "Deck view" as P1
 participant "Deck client" as P2
 end box
 box "Backend (ASP.NET Core)" #FBF5EA
 participant "Flashcards" as P3
 participant "Access policy" as P4
 end box
-actor "Learners" as P5
-P0 -> P1 : Choose deck and recipients
-P1 -> P2 : Select course, halaqa or student
+database "SQL Server" as P5
+P0 -> P1 : Select deck and target
+P1 -> P2 : Choose entire course or individual learner
 P2 -> P3 : Submit assignment
-P3 -> P4 : Check teacher permissions
+P3 -> P4 : Verify course teacher and recipient scope
 alt Authorized
-P4 --> P3 : Return recipient scope
-P3 -> P5 : Make deck available
-P3 --> P2 : Confirm assignment
+P3 -> P5 : Save assignment for selected recipients
+P5 --> P3 : Confirm assignment
+P3 --> P2 : Return assignment ID
 P2 --> P1 : Show assigned deck
 else Unauthorized
-P3 --> P2 : Reject assignment
-P2 --> P1 : Display restriction
+P3 --> P2 : Deny assignment
+P2 --> P1 : Show restriction
 end
-caption Decision pending | Integration unverified
+opt Later progress request
+P0 -> P1 : View assigned deck progress
+P1 -> P2 : Request assignment summary
+P2 -> P3 : Submit assignment ID
+P3 -> P4 : Verify assigning teacher and deck scope
+alt Authorized
+P3 -> P5 : Read progress for assigned learners only
+P5 --> P3 : Return review summary
+P3 --> P2 : Return permitted progress
+P2 --> P1 : Show learner progress
+else Outside scope
+P3 --> P2 : Deny access
+P2 --> P1 : Hide progress
+end
+end
+caption Design confirmed | Integration unverified
 @enduml

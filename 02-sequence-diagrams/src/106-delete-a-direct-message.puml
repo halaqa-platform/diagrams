@@ -18,7 +18,7 @@ P4 --> P3 : Return permitted thread context
 alt Student to student
 P3 -> P4 : Clear peer message
 else Teacher and student
-P3 -> P4 : Retain administrator copy
+P3 -> P4 : Retain record for authorized course oversight
 end
 P4 --> P3 : Confirm change
 P3 --> P2 : Return visibility update

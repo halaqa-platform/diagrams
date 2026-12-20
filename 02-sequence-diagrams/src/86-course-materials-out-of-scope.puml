@@ -1,0 +1,22 @@
+@startuml 86-course-materials-out-of-scope
+!include _style.iuml
+title Course material questions excluded from chat
+actor "Student" as P0
+box "Frontend (React)" #EEF4FB
+participant "Chat view" as P1
+participant "Chat client" as P2
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+participant "Chat endpoint" as P3
+participant "Scope check" as P4
+end box
+P0 -> P1 : Ask about course material
+P1 -> P2 : Forward question
+P2 -> P3 : Submit request
+P3 -> P4 : Identify request outside supported scope
+P4 --> P3 : Course content is excluded
+P3 --> P2 : No course retrieval or answer
+P2 --> P1 : Explain supported topics
+P1 --> P0 : Show Quran, Tafseer and Tajweed scope
+caption Out of scope | Illustrative refusal
+@enduml

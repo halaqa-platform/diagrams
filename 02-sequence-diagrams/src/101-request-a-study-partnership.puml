@@ -11,27 +11,42 @@ participant "Partner service" as P3
 participant "Eligibility" as P4
 end box
 actor "Invitee" as P5
-alt Direct invitation
-P0 -> P1 : Select a peer
-else Teacher recommendation
-P0 -> P1 : Open suggested pairing
-end
-P1 -> P2 : Submit invitation
-P2 -> P3 : Request partnership
-P3 -> P4 : Check eligibility and matching preferences
-alt Eligible
+P0 -> P1 : Select a friend
+P1 -> P2 : Send partnership request
+P2 -> P3 : Submit student pair
+P3 -> P4 : Check friendship and same gender for this pair
+alt Either condition fails
+P4 --> P3 : Reject pair
+P3 --> P2 : Deny invitation
+P2 --> P1 : Show restriction
+else Both conditions pass
+P3 -> P4 : Check shared course, shared group or teacher recommendation
+alt No qualifying connection
+P4 --> P3 : Reject pairing
+P3 --> P2 : Deny invitation
+P2 --> P1 : Explain eligibility
+else Eligible connection
+P4 --> P3 : Confirm eligibility
 P3 -> P5 : Send pending invitation
 alt Invitee accepts
 P5 -> P3 : Accept request
-P3 --> P2 : Return active link
+P3 --> P2 : Activate this link alongside other accepted links
 else Invitee declines
 P5 -> P3 : Decline request
-P3 --> P2 : Return declined state
+P3 --> P2 : Close request without a link
 end
-P2 --> P1 : Show decision
-else Ineligible
-P3 --> P2 : Reject request
-P2 --> P1 : Explain restriction
+P2 --> P1 : Display outcome
 end
-caption Decision pending | Integration unverified
+end
+opt Either partner ends an active link
+P0 -> P1 : Select partnership to end
+P1 -> P2 : Submit selected link
+P2 -> P3 : End partnership
+P3 -> P4 : Verify membership and active state
+P4 --> P3 : Confirm authorized partner
+P3 -> P5 : Notify partner of closure
+P3 --> P2 : Mark only this link Ended
+P2 --> P1 : Remove selected active link
+end
+caption Design confirmed | Integration unverified
 @enduml

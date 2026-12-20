@@ -1,6 +1,6 @@
 @startuml 109-spaced-repetition-review
 !include _style.iuml
-title Spaced repetition review
+title Review cards using spaced repetition
 actor "Student" as P0
 box "Frontend (React)" #EEF4FB
 participant "Review page" as P1
@@ -14,20 +14,23 @@ database "SQL Server" as P5
 P0 -> P1 : Start review
 P1 -> P2 : Load due cards
 P2 -> P3 : Request review queue
-P3 -> P4 : Determine due items
-P4 -> P5 : Read schedule
-P5 --> P4 : Return due cards
-P4 --> P3 : Return review queue
-loop While cards remain
+P3 -> P4 : Resolve due cards
+P4 -> P5 : Select accessible cards due for this learner, excluding unapproved student cards
+P5 --> P4 : Return due set
+P4 --> P3 : Return queue
+loop For each due card
 P3 --> P2 : Return prompt
-P2 --> P1 : Show prompt
+P2 --> P1 : Display prompt
 P0 -> P1 : Reveal answer and rate recall
-P1 -> P2 : Submit recall rating
-P2 -> P3 : Record response
-P3 -> P4 : Calculate next review from recall
-P4 -> P5 : Save revised due date
+P1 -> P2 : Submit rating
+P2 -> P3 : Record learner response
+P3 -> P4 : Calculate next review date from recall performance
+P4 -> P5 : Save learner progress and next due date
+P5 --> P4 : Confirm update
+P4 --> P3 : Return next review date
 end
-P3 --> P2 : Return completion
-P2 --> P1 : Show review summary
-caption Decision pending | Integration unverified
+P3 --> P2 : Return session summary
+P2 --> P1 : Show completed review count
+P1 --> P0 : Review progress
+caption Design confirmed | Integration unverified
 @enduml

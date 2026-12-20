@@ -1,6 +1,6 @@
 @startuml 99-block-a-user
 !include _style.iuml
-title Block a user
+title Block a user and remove friendship
 actor "Student" as P0
 box "Frontend (React)" #EEF4FB
 participant "Profile" as P1
@@ -10,19 +10,19 @@ box "Backend (ASP.NET Core)" #FBF5EA
 participant "Safety service" as P3
 end box
 database "SQL Server" as P4
-P0 -> P1 : Choose Block
-P1 -> P2 : Submit target user
-P2 -> P3 : Record block
-P3 -> P4 : Save block relationship
-P4 --> P3 : Confirm write
+P0 -> P1 : Block a user
+P1 -> P2 : Send target ID
+P2 -> P3 : Request block
+P3 -> P4 : Save block and remove existing friendship
+P4 --> P3 : Confirm relationship update
 P3 --> P2 : Return blocked state
-P2 --> P1 : Update contact controls
-opt Later contact attempt
-P2 -> P3 : Evaluate contact permissions
-P3 -> P4 : Check active block
-P4 --> P3 : Block exists
-P3 --> P2 : Prevent restricted contact
+P2 --> P1 : Remove friend and disable messaging
+opt Later messaging attempt
+P2 -> P3 : Check contact eligibility
+P3 -> P4 : Read block and friendship state
+P4 --> P3 : Contact restricted
+P3 --> P2 : Reject delivery
 P2 --> P1 : Show unavailable action
 end
-caption Proposed | Integration unverified
+caption Design confirmed | Integration unverified
 @enduml

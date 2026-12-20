@@ -112,6 +112,7 @@ One diagram per feature. Each one shows the frontend (React page and its API hel
 
 Profile view/edit diagrams are already covered by 22–24 above. Proposed workflows and unconfirmed provider behavior are labeled in the diagrams.
 
+
 ## Tajweed AI
 
 - [Practice recitation and AI feedback](images/73-practice-recitation-and-ai-feedback.svg) — [source](src/73-practice-recitation-and-ai-feedback.puml)
@@ -119,25 +120,25 @@ Profile view/edit diagrams are already covered by 22–24 above. Proposed workfl
 - [Low confidence and service failure](images/75-low-confidence-and-service-failure.svg) — [source](src/75-low-confidence-and-service-failure.puml)
 - [Practice history and private progress](images/76-practice-history-and-private-progress.svg) — [source](src/76-practice-history-and-private-progress.puml)
 - [Access control for private Tajweed results](images/77-access-control-for-private-tajweed-results.svg) — [source](src/77-access-control-for-private-tajweed-results.puml)
-- [Explore a color-coded Tajweed rule](images/78-explore-a-color-coded-tajweed-rule.svg) — [source](src/78-explore-a-color-coded-tajweed-rule.puml)
+- [Explore a highlighted Quran word](images/78-explore-a-color-coded-tajweed-rule.svg) — [source](src/78-explore-a-color-coded-tajweed-rule.puml)
 - [From-memory assessment](images/79-from-memory-assessment.svg) — [source](src/79-from-memory-assessment.puml)
 
 ## AI Chatbot
 
 - [Grounded Quran and Tafseer answers](images/80-grounded-quran-and-tafseer-answers.svg) — [source](src/80-grounded-quran-and-tafseer-answers.puml)
 - [Religious scope and refusal rules](images/81-religious-scope-and-refusal-rules.svg) — [source](src/81-religious-scope-and-refusal-rules.puml)
-- [Chat request rate limit](images/82-chat-request-rate-limit.svg) — [source](src/82-chat-request-rate-limit.puml)
+- [Chat rate limiting policy](images/82-chat-request-rate-limit.svg) — [source](src/82-chat-request-rate-limit.puml)
 - [Reopen a conversation](images/83-reopen-a-conversation.svg) — [source](src/83-reopen-a-conversation.puml)
 - [Open a cited source](images/84-open-a-cited-source.svg) — [source](src/84-open-a-cited-source.puml)
 - [Ask about a Quran verse](images/85-ask-about-a-quran-verse.svg) — [source](src/85-ask-about-a-quran-verse.puml)
-- [Enrollment-filtered material answers](images/86-enrollment-filtered-material-answers.svg) — [source](src/86-enrollment-filtered-material-answers.puml)
-- [Generate a study summary or practice quiz](images/87-generate-a-study-summary-or-practice-quiz.svg) — [source](src/87-generate-a-study-summary-or-practice-quiz.puml)
+- [Course material questions excluded from chat](images/86-course-materials-out-of-scope.svg) — [source](src/86-course-materials-out-of-scope.puml)
+- [Course summaries and practice quizzes excluded from chat](images/87-course-generation-out-of-scope.svg) — [source](src/87-course-generation-out-of-scope.puml)
 - [Delete a conversation and its citations](images/88-delete-a-conversation-and-its-citations.svg) — [source](src/88-delete-a-conversation-and-its-citations.puml)
 
 ## Recommendations
 
 - [Student preferences and onboarding](images/89-student-preferences-and-onboarding.svg) — [source](src/89-student-preferences-and-onboarding.puml)
-- [Personalized halaqa recommendations](images/90-personalized-halaqa-recommendations.svg) — [source](src/90-personalized-halaqa-recommendations.puml)
+- [Personalized course recommendations](images/90-personalized-course-recommendations.svg) — [source](src/90-personalized-course-recommendations.puml)
 - [Refresh recommendations after progress](images/91-refresh-recommendations-after-progress.svg) — [source](src/91-refresh-recommendations-after-progress.puml)
 - [Exclude an unwanted recommendation](images/92-exclude-an-unwanted-recommendation.svg) — [source](src/92-exclude-an-unwanted-recommendation.puml)
 
@@ -145,24 +146,24 @@ Profile view/edit diagrams are already covered by 22–24 above. Proposed workfl
 
 - [Launch a live quiz](images/93-launch-a-live-quiz.svg) — [source](src/93-launch-a-live-quiz.puml)
 - [Timed answers and live standings](images/94-timed-answers-and-live-standings.svg) — [source](src/94-timed-answers-and-live-standings.puml)
-- [Cumulative halaqa leaderboard](images/95-cumulative-halaqa-leaderboard.svg) — [source](src/95-cumulative-halaqa-leaderboard.puml)
+- [Cumulative course leaderboard](images/95-cumulative-course-leaderboard.svg) — [source](src/95-cumulative-course-leaderboard.puml)
 
 ## Social
 
 - [Find a peer and request friendship](images/96-find-a-peer-and-request-friendship.svg) — [source](src/96-find-a-peer-and-request-friendship.puml)
 - [Publish student availability](images/97-publish-student-availability.svg) — [source](src/97-publish-student-availability.puml)
 - [Private messaging between friends](images/98-private-messaging-between-friends.svg) — [source](src/98-private-messaging-between-friends.puml)
-- [Block a user](images/99-block-a-user.svg) — [source](src/99-block-a-user.puml)
+- [Block a user and remove friendship](images/99-block-a-user.svg) — [source](src/99-block-a-user.puml)
 - [Route a user or message report](images/100-route-a-user-or-message-report.svg) — [source](src/100-route-a-user-or-message-report.puml)
 - [Request a study partnership](images/101-request-a-study-partnership.svg) — [source](src/101-request-a-study-partnership.puml)
-- [Run a study-partner session](images/102-run-a-study-partner-session.svg) — [source](src/102-run-a-study-partner-session.puml)
-- [Teacher oversight of partner meetings](images/103-teacher-oversight-of-partner-meetings.svg) — [source](src/103-teacher-oversight-of-partner-meetings.puml)
-- [Halaqa channel and moderation](images/104-halaqa-channel-and-moderation.svg) — [source](src/104-halaqa-channel-and-moderation.puml)
-- [Teacher and student messaging](images/105-teacher-and-student-messaging.svg) — [source](src/105-teacher-and-student-messaging.puml)
+- [Join an in-platform partner session](images/102-run-a-study-partner-session.svg) — [source](src/102-run-a-study-partner-session.puml)
+- [Teacher oversight of study sessions](images/103-teacher-oversight-of-partner-meetings.svg) — [source](src/103-teacher-oversight-of-partner-meetings.puml)
+- [Course WhatsApp invitation link](images/104-course-whatsapp-link.svg) — [source](src/104-course-whatsapp-link.puml)
+- [Messaging between students and course teachers](images/105-teacher-and-student-messaging.svg) — [source](src/105-teacher-and-student-messaging.puml)
 - [Delete a direct message](images/106-delete-a-direct-message.svg) — [source](src/106-delete-a-direct-message.puml)
 
 ## Flashcards
 
-- [Create and review a flashcard](images/107-create-and-review-a-flashcard.svg) — [source](src/107-create-and-review-a-flashcard.puml)
-- [Assign a flashcard deck](images/108-assign-a-flashcard-deck.svg) — [source](src/108-assign-a-flashcard-deck.puml)
-- [Spaced repetition review](images/109-spaced-repetition-review.svg) — [source](src/109-spaced-repetition-review.puml)
+- [Create and approve course flashcards](images/107-create-and-review-a-flashcard.svg) — [source](src/107-create-and-review-a-flashcard.puml)
+- [Assign a deck and view learner progress](images/108-assign-a-flashcard-deck.svg) — [source](src/108-assign-a-flashcard-deck.puml)
+- [Review cards using spaced repetition](images/109-spaced-repetition-review.svg) — [source](src/109-spaced-repetition-review.puml)

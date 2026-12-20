@@ -1,0 +1,29 @@
+@startuml 95-cumulative-course-leaderboard
+!include _style.iuml
+title Cumulative course leaderboard
+actor "Student" as P0
+box "Frontend (React)" #EEF4FB
+participant "Course page" as P1
+participant "Quiz client" as P2
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+participant "Leaderboard" as P3
+participant "Ranking" as P4
+end box
+database "SQL Server" as P5
+P0 -> P1 : Open course leaderboard
+P1 -> P2 : Request standings
+P2 -> P3 : Send course ID
+P3 -> P5 : Load live quiz scores across the full course duration
+P5 --> P3 : Return eligible results
+alt Scores available
+P3 -> P4 : Accumulate points by student for this course
+P4 --> P3 : Return ranked totals
+P3 --> P2 : Return course standings
+P2 --> P1 : Show cumulative scores
+else No scores
+P3 --> P2 : Return empty result
+P2 --> P1 : Show empty state
+end
+caption Design confirmed | Integration unverified
+@enduml

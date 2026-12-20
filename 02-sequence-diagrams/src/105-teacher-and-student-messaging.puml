@@ -1,6 +1,6 @@
 @startuml 105-teacher-and-student-messaging
 !include _style.iuml
-title Teacher and student messaging
+title Messaging between students and course teachers
 actor "Student" as P0
 box "Frontend (React)" #EEF4FB
 participant "Inbox" as P1
@@ -8,24 +8,38 @@ participant "Message client" as P2
 end box
 box "Backend (ASP.NET Core)" #FBF5EA
 participant "Messaging" as P3
+participant "Access policy" as P4
 end box
-database "SQL Server" as P4
-actor "Teacher" as P5
-actor "Academy admin" as P6
-P0 -> P1 : Compose message to teacher
-P1 -> P2 : Send in academy context
-P2 -> P3 : Submit teacher message
-P3 -> P4 : Persist academy- scoped thread
-P3 -> P5 : Deliver message
-P5 -> P3 : Reply
-P3 -> P4 : Store reply
+database "SQL Server" as P5
+actor "Teacher" as P6
+actor "Reviewer" as P7
+P0 -> P1 : Send teacher a message
+P1 -> P2 : Submit course and recipient
+P2 -> P3 : Request delivery
+P3 -> P4 : Verify active enrollment and course teacher
+alt Eligible without friendship
+P4 --> P3 : Allow delivery
+P3 -> P5 : Store course conversation
+P3 -> P6 : Deliver message
+P6 -> P3 : Reply
+P3 -> P5 : Store reply
 P3 --> P2 : Return conversation update
-P2 --> P1 : Display response
-opt Authorized academy oversight
-P6 -> P3 : Request teacher thread
-P3 -> P4 : Read thread within academy scope
-P4 --> P3 : Return permitted messages
-P3 -> P6 : Provide oversight view
+P2 --> P1 : Display reply
+else Not eligible
+P3 --> P2 : Deny delivery
+P2 --> P1 : Show restriction
 end
-caption Proposed | Integration unverified
+opt Oversight request
+P7 -> P3 : Request teacher thread for review
+P3 -> P4 : Check course affiliation and reviewer role
+alt Relevant academy admin for academy course or system admin for independent course
+P4 --> P3 : Allow scoped review
+P3 -> P5 : Read authorized teacher thread
+P5 --> P3 : Return permitted messages
+P3 -> P7 : Provide review access
+else Other reviewer
+P3 -> P7 : Deny access
+end
+end
+caption Design confirmed | Integration unverified
 @enduml

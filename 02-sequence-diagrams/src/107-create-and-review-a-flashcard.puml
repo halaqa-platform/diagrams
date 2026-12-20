@@ -1,6 +1,6 @@
 @startuml 107-create-and-review-a-flashcard
 !include _style.iuml
-title Create and review a flashcard
+title Create and approve course flashcards
 actor "Student" as P0
 box "Frontend (React)" #EEF4FB
 participant "Card editor" as P1
@@ -10,22 +10,44 @@ box "Backend (ASP.NET Core)" #FBF5EA
 participant "Flashcards" as P3
 end box
 database "SQL Server" as P4
-actor "Teacher" as P5
-P0 -> P1 : Enter prompt and answer
-P1 -> P2 : Submit card
-P2 -> P3 : Create flashcard
-P3 -> P4 : Save draft
-opt Approval required for this scope
-P3 -> P5 : Request review
-alt Approved
+actor "Course teacher" as P5
+alt Course teacher creates a card
+P5 -> P1 : Compose a course card
+P1 -> P2 : Submit teacher card
+P2 -> P3 : Create course card
+P3 -> P4 : Verify teaching role and save card
+P3 --> P2 : Return saved card
+P2 --> P1 : Show course card
+else Student creates a card
+P0 -> P1 : Choose course and compose card
+P1 -> P2 : Submit draft
+P2 -> P3 : Request creation
+P3 -> P4 : Verify active course enrollment
+alt Not enrolled
+P3 --> P2 : Reject creation
+P2 --> P1 : Require an enrolled course
+else Enrolled
+P4 --> P3 : Confirm enrollment
+P3 -> P4 : Store PendingApproval
+P3 -> P5 : Request course teacher review
+loop Each rejection followed by a revision
+P5 -> P3 : Reject with feedback
+P3 -> P4 : Mark Rejected
+P3 --> P2 : Return feedback
+P2 --> P1 : Enable editing
+P0 -> P1 : Edit and resubmit
+P1 -> P2 : Send revised draft
+P2 -> P3 : Submit revision
+P3 -> P4 : Return to PendingApproval
+P3 -> P5 : Request another review
+end
+opt Teacher approves
 P5 -> P3 : Approve card
-P3 -> P4 : Mark approved
-else Changes requested
-P5 -> P3 : Return feedback
-P3 -> P4 : Keep draft for revision
+P3 -> P4 : Mark Approved and available
+P3 --> P2 : Confirm approval
+P2 --> P1 : Enable review
 end
 end
-P3 --> P2 : Return card status
-P2 --> P1 : Display decision
-caption Decision pending | Integration unverified
+end
+caption Design confirmed | Integration unverified
 @enduml

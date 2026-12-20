@@ -3,13 +3,13 @@ left to right direction
 skinparam shadowing false
 title Student community and profile
 actor "Student" as Student
-rectangle Halaqa {
+rectangle Athar {
  usecase "Manage friends and presence" as U00
- usecase "Exchange direct messages" as U01
+ usecase "Message friends privately" as U01
  usecase "Block or report a user" as U02
- usecase "Arrange a study partnership" as U10
- usecase "Join a live quiz" as U11
- usecase "View live and cumulative rankings" as U12
+ usecase "Request or end a study partnership" as U10
+ usecase "Open course WhatsApp invitation" as U11
+ usecase "Join quizzes and view leaderboards" as U12
  usecase "Read and react to posts" as U20
  usecase "Share a study reflection" as U21
  usecase "Set profile section visibility" as U22

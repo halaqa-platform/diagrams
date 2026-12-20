@@ -1,0 +1,32 @@
+@startuml 90-personalized-course-recommendations
+!include _style.iuml
+title Personalized course recommendations
+actor "Student" as P0
+box "Frontend (React)" #EEF4FB
+participant "Home page" as P1
+participant "Home client" as P2
+end box
+box "Backend (ASP.NET Core)" #FBF5EA
+participant "Recommendations" as P3
+participant "Ranking" as P4
+end box
+database "SQL Server" as P5
+P0 -> P1 : Open recommendations
+P1 -> P2 : Load suggestions
+P2 -> P3 : Request personalized courses
+P3 -> P5 : Load onboarding preferences, level and progress
+P5 --> P3 : Return learner profile
+P3 -> P5 : Exclude unavailable courses and current enrollments
+P3 -> P5 : Exclude unmet prerequisites and dismissed courses
+P5 --> P3 : Return eligible courses
+P3 -> P4 : Rank using student level, preferences and matched tags
+P4 --> P3 : Return ordered courses and tag-based reasons
+P3 --> P2 : Return recommendations
+P2 --> P1 : Display course cards with reasons
+loop Each displayed course
+P1 -> P2 : Report impression
+P2 -> P3 : Record shown course
+P3 -> P5 : Save recommendation impression
+end
+caption Proposed | Integration unverified
+@enduml

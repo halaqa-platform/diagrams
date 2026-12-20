@@ -1,23 +1,22 @@
 @startuml 78-explore-a-color-coded-tajweed-rule
 !include _style.iuml
-title Explore a color-coded Tajweed rule
+title Explore a highlighted Quran word
 actor "Student" as P0
 box "Frontend (React)" #EEF4FB
-participant "RecordStep" as P1
+participant "Quran reader" as P1
 participant "RulesPanel" as P2
 end box
-participant "Rule annotations" as P3
-P0 -> P1 : Open the recitation text
-P1 -> P3 : Load verse annotations
-P3 --> P1 : Return marked spans and categories
-P1 -> P2 : Present applicable rules
-P0 -> P2 : Select a rule
-P2 --> P1 : Notify parent of the selected index
-P1 --> P0 : Highlight corresponding text
-opt Selection cleared
-P0 -> P2 : Select the same rule again
-P2 --> P1 : Clear selected index
-P1 --> P0 : Restore default highlighting
-end
+participant "Rule library" as P3
+P0 -> P1 : Select a Tajweed category
+P1 -> P2 : Filter applicable highlights
+P2 --> P1 : Return highlighted words
+P0 -> P1 : Select a highlighted word
+P1 -> P2 : Resolve rule at this word
+P2 -> P3 : Request explanation and audio example
+P3 --> P2 : Return rule name, explanation and audio
+P2 --> P1 : Present rule details
+P1 --> P0 : Display explanation
+P0 -> P1 : Play example
+P1 --> P0 : Play associated audio
 caption Partial implementation | Frontend only
 @enduml
