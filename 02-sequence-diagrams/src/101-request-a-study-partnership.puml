@@ -20,17 +20,24 @@ P4 --> P3 : Reject pair
 P3 --> P2 : Deny invitation
 P2 --> P1 : Show restriction
 else Both conditions pass
-P3 -> P4 : Check shared course, shared group or teacher recommendation
+P3 -> P4 : Check same course OR valid teacher recommendation for this pair
 alt No qualifying connection
 P4 --> P3 : Reject pairing
 P3 --> P2 : Deny invitation
 P2 --> P1 : Explain eligibility
 else Eligible connection
-P4 --> P3 : Confirm eligibility
+P4 --> P3 : Confirm eligibility and context
+P3 -> P3 : Create Pending StudyPartnerLink; CourseId nullable if recommendation only; retain recommender
 P3 -> P5 : Send pending invitation
 alt Invitee accepts
 P5 -> P3 : Accept request
-P3 --> P2 : Activate this link alongside other accepted links
+P3 -> P4 : Recheck friendship, gender, block and qualification
+alt Still eligible
+P3 -> P3 : Mark only this link Active
+P3 --> P2 : Activate alongside other active links
+else No longer eligible
+P3 --> P2 : Reject activation
+end
 else Invitee declines
 P5 -> P3 : Decline request
 P3 --> P2 : Close request without a link
@@ -42,7 +49,7 @@ opt Either partner ends an active link
 P0 -> P1 : Select partnership to end
 P1 -> P2 : Submit selected link
 P2 -> P3 : End partnership
-P3 -> P4 : Verify membership and active state
+P3 -> P4 : Verify membership and Active state
 P4 --> P3 : Confirm authorized partner
 P3 -> P5 : Notify partner of closure
 P3 --> P2 : Mark only this link Ended

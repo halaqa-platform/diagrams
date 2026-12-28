@@ -14,12 +14,12 @@ database "SQL Server" as P5
 P0 -> P1 : Open partnership activity
 P1 -> P2 : Request summary
 P2 -> P3 : Submit partnership ID
-P3 -> P4 : Check recommending teacher or teacher of selected course
+P3 -> P4 : Check stored recommending teacher OR teacher of link's selected course
 alt Authorized teacher
 P4 --> P3 : Allow activity metadata only
-P3 -> P5 : Read names, attendance, dates, start times and duration
+P3 -> P5 : Read StudyPartnerSession participant names, attendance, dates and durations
 P5 --> P3 : Return permitted session records
-P3 -> P5 : Aggregate session count, total hours and last activity
+P3 -> P5 : Aggregate scoped sessions, actual study time and last activity
 P5 --> P3 : Return summary
 P3 --> P2 : Return activity and totals
 P2 --> P1 : Render oversight view
@@ -29,5 +29,6 @@ P4 --> P3 : Deny access
 P3 --> P2 : Return access restriction
 P2 --> P1 : Hide session activity
 end
-caption Design confirmed | Integration unverified
+note over P3,P5: Only session metadata; no chat, recording contents or private AI feedback.
+caption Design confirmed | Implementation / integration unverified
 @enduml

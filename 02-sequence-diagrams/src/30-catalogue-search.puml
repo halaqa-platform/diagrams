@@ -22,14 +22,13 @@ else
   API -> API : validate every input first\n(q ≤ 100, ≤ 10 tags, known enums,\npage ≥ 1, pageSize 1–50)
   alt invalid
     API --> Client : 400 { field, message }
-  else providerType = Individual or price = paid
-    API --> Client : 200 empty page\n(no such halaqat exist yet)
   else valid
-    API -> DB : Courses WHERE ArchivedAt IS NULL\n+ text in title / description / active tag\n+ discipline, level, any of tags\n+ schedule (morning < 12:00, afternoon < 17:00,\nevening, weekend = Fri/Sat)
+    API -> DB : Courses WHERE ArchivedAt IS NULL\n+ text in title / description / active tag\n + discipline, level, any of tags\n+ independent (AcademyId NULL) or academy provider; price filter\n+ schedule (morning < 12:00, afternoon < 17:00,\nevening, weekend = Fri/Sat)
     API -> DB : COUNT + page, with tags, schedule\nand provider public name
     API --> Client : 200 { items, page, pageSize, total }
     note right of API : No teacher contact data,\nno member or enrollment lists.
     Page --> User : result cards + pager
   end
 end
+note right of DB : Target includes independent and paid courses. Existing implementation may differ.
 @enduml

@@ -13,7 +13,8 @@ title Friend request and friendship
 Pending --> Accepted : Accept
 Pending --> Declined : Decline
 Declined --> [*] : Close
-Accepted --> Removed : Unfriend or block
+Accepted --> Removed : Unfriend or block\n / set RemovedAtUtc
 Removed --> [*] : Close
-caption Proposed | Integration unverified
+note right of Removed : Block also ends matching active StudyPartnerLink and denies contact.
+caption Design confirmed | Implementation / integration unverified
 @enduml

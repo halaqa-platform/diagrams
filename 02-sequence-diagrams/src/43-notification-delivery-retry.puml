@@ -1,12 +1,13 @@
 @startuml 43-notification-delivery-retry
 !include _style.iuml
 title Delivery failure → retry, then fallback channel
+caption Target design | Backend implementation requires verification
 
 box "Backend (ASP.NET Core)" #FBF5EA
   participant "Delivery worker" as Worker
 end box
 database "SQL Server" as DB
-participant "Channel provider\n(email / push / SMS)" as Provider
+participant "Channel provider\n(email / push)" as Provider
 participant "Email sender\n(fallback)" as Mail
 
 Worker -> DB : take delivery (queued, next_attempt_at <= now)
@@ -14,8 +15,6 @@ Worker -> Provider : send
 alt success
   Provider --> Worker : accepted
   Worker -> DB : status → sent, sent_at
-  Provider -> Worker : delivery receipt (if the channel has one)
-  Worker -> DB : status → delivered
 else temporary error (timeout, 429, 5xx)
   Provider --> Worker : error
   Worker -> DB : attempts + 1, last_error,\nnext_attempt_at = now + backoff (1 m, 5 m, 30 m)
@@ -24,7 +23,7 @@ else temporary error (timeout, 429, 5xx)
   else attempts = 3
     Worker -> DB : status → failed (error and attempts kept)
     Worker -> DB : no other delivery of this notification succeeded?
-    alt channel was push / SMS / WhatsApp
+    alt channel was push and email eligible
       Worker -> DB : INSERT fallback delivery (email, queued)
       Worker -> Mail : send (next run)
     end

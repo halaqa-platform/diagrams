@@ -16,10 +16,22 @@ u -> f : Open gradebook
 f -> c : Request final grade calculation
 c -> a : Request final grade calculation
 a -> s : Load grading categories
-s -> d : Read category weights and recorded scores
+s -> d : Read category weights, enrollment mode, scores, attendance and recording watch progress; exclude leaderboard speed
 d --> s : Weights and scores
 alt Weights total 100 percent
-s -> s : Combine scores using category weights
+opt Attendance category configured
+  alt Live enrollment
+    s -> s : Use live attendance percentage
+  else Replay enrollment
+    s -> s : Count eligible published recordings and those with >=90% actual coverage
+    alt At least one eligible published recording
+      s -> s : Attendance score = 100 * watched / eligible published recordings
+    else None yet
+      s -> s : Attendance category ungraded; report grade as provisional
+    end
+  end
+end
+s -> s : Combine scored categories using configured weights; do not silently reweight missing attendance
 s --> a : Return computed gradebook
 a --> c : Return totals and breakdown
 c --> f : Return response
@@ -30,4 +42,5 @@ a --> c : Return error
 c --> f : Return response
 f --> u : Show weights needing correction
 end
+note right of s : Replay uses recording counts, not mean watch coverage.\nA recording counts as watched only at >=90% actual unique coverage.
 @enduml

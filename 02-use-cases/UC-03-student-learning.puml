@@ -8,14 +8,15 @@ actor "Payment gateway" as a1
 actor "Session provider" as a2
 rectangle Halaqa {
   usecase "Request enrollment or enroll" as u0
-  usecase "Choose payment and complete checkout" as u1
+  usecase "Pay when required" as u1
   usecase "Join live session" as u2
-  usecase "Watch available recording" as u3
+  usecase "Watch available recording and track coverage" as u3
   usecase "Submit or resubmit assignment" as u4
-  usecase "Take quiz" as u5
+  usecase "Take non-live quiz" as u5
   usecase "View released grades" as u6
   usecase "View certificates" as u7
   usecase "Set interests and view recommendations" as u8
+  usecase "Join same-course live quiz" as u9
 }
 a0 --> u0
 a0 --> u1
@@ -28,4 +29,8 @@ a0 --> u5
 a0 --> u6
 a0 --> u7
 a0 --> u8
+a0 --> u9
+note right of u0 : Access requires approval and payment when required. Replay: teacher permits + published recordings; no course completion prerequisite.
+note right of u2 : Active Live only; Replay cannot join live sessions or live quizzes.
+note right of u3 : Watched at >=90% unique actual coverage; Replay attendance grade uses watched / eligible recordings.
 @enduml

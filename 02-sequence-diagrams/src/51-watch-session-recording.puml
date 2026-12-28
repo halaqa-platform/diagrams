@@ -1,7 +1,7 @@
 @startuml 51-watch-session-recording
 !include _style.iuml
 title Watch an authorized recording
-caption ERD v5.6 / SRS §3.1.4 | Proposed; enrollment-period rule needs confirmation
+caption Target design | Backend implementation requires verification
 actor "Student" as u
 box "Frontend (React)" #EEF4FB
 participant "Session screen" as f
@@ -11,25 +11,37 @@ box "Backend (ASP.NET Core)" #FBF5EA
 participant "API endpoint" as a
 participant "Recording service" as s
 end box
-database "Recordings / enrollments" as d
+database "Recordings / enrollments / watch progress" as d
 participant "Recording provider" as p
 u -> f : Select a session recording
 f -> c : Request playback
 c -> a : Request playback
 a -> s : Resolve recording access
-s -> d : Load published recording and enrollment period
+s -> d : Load published recording, duration, active entitlement and required payment
 d --> s : Recording and enrollment details
-alt Replay access or live period covers session
+alt Active eligible Replay or Live enrollment; approval/payment satisfied
 s -> p : Request playback location
 p --> s : Playback details
 s --> a : Return playback details
 a --> c : Return available recording
 c --> f : Return response
 f --> u : Start playback
+loop Periodic playback progress while actively playing
+  f -> c : submit actual watched interval (exclude seek jumps)
+  c -> a : submit playback interval
+  a -> s : validate entitlement, duration and interval
+  s -> d : merge overlapping intervals per student + recording
+  s -> d : persist union coverage and watched flag at >= 90%
+  d --> s : coverage percentage / watched state
+  s --> a : return progress
+  a --> c : progress
+  c --> f : update watched indicator
+end
 else Access not available
 s --> a : Return unavailable result
 a --> c : Return error
 c --> f : Return response
 f --> u : Explain recording unavailable
 end
+note over s,d : A published recording counts once toward Replay attendance substitution when watched.\nCourse completion is not required for authorized playback.
 @enduml

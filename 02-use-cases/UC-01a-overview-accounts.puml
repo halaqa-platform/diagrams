@@ -9,7 +9,7 @@ actor "Student" as student
 actor "Teacher" as teacher
 actor "Academy Admin" as admin
 actor "System Admin" as sysadmin
-actor "Email / SMS / WhatsApp" as msg <<system>>
+actor "Email / Web push" as msg <<system>>
 
 student --|> user
 teacher --|> user
@@ -18,8 +18,9 @@ sysadmin --|> user
 
 rectangle Athar {
   package "Accounts & Roles" {
-    usecase "Sign up, apply as academy or teacher,\nor join with an invitation code" as u1
+    usecase "Sign up, apply as academy or teacher,\nor join with an invitation link" as u1
     usecase "Log in, reset password" as u2
+    usecase "Switch Student / Teacher role" as u6
   }
   package "Notifications" {
     usecase "Receive notifications" as u3
@@ -39,4 +40,6 @@ admin --> u4
 sysadmin --> u5
 u1 --> msg : verify email
 u3 --> msg
+student --> u6
+teacher --> u6
 @enduml

@@ -1,6 +1,7 @@
 @startuml 16-teacher-joins-with-code
 !include _style.iuml
-title Teacher signs up with an academy invitation code
+title Teacher signs up with an academy invitation link
+caption Target design | Backend implementation requires verification
 
 actor Teacher
 participant "Email inbox" as Inbox
@@ -16,19 +17,19 @@ end box
 database "SQL Server" as DB
 participant "Email sender" as Mail
 
-Inbox -> Teacher : invitation email with code "K7QX-M2PA"
+Inbox -> Teacher : invitation email with secure link
 Teacher -> Page : choose "With an academy"
-Teacher -> Page : basic info (the invited email) + invitation code
+Teacher -> Page : open link; enter basic info with the invited email
 Page -> Page : validate
 Page -> Client : joinAsAcademyTeacher(form)
 Client -> API : POST /api/v1/auth/register/teacher
 note right of API : public, rate limited
 API -> Service : JoinAsTeacherAsync
-Service -> Service : validate basic info,\nnormalize code, hash it
-Service -> DB : open invitation with this CodeHash, this email,\nrole Teacher, Pending, not expired, academy approved?
+Service -> Service : validate basic info,\nhash invitation token from link
+Service -> DB : open invitation with this TokenHash, this email,\nrole Teacher, Pending, not expired, academy approved?
 alt none
-  API --> Client : 400 invitationCode invalid_invitation_code
-  Page --> Teacher : "This code doesn't match your email"
+  API --> Client : 400 token invalid_invitation_token
+  Page --> Teacher : "This link doesn't match your email"
 else found
   Service -> DB : email / username / phone taken?
   alt taken
@@ -36,7 +37,7 @@ else found
   else free
     group one transaction
       Service -> Identity : CreateAsync(user)
-      Service -> Identity : AddOnlyRoleAsync("Teacher")
+      Service -> Identity : AddToRoleAsync("Teacher")
       Service -> DB : claim it: Status = Accepted\n(still pending? else nothing is created → 400)
       Service -> DB : INSERT Teachers\n+ AcademyTeacherMemberships
     end

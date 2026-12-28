@@ -9,9 +9,10 @@ skinparam state {
 }
 skinparam ArrowColor #344054
 skinparam dpi 160
-title Competition
-[*] --> Draft : create
-Draft --> Open : publish
-Open --> Running : start rounds
-Running --> Finished : finalize standings
+title Same-course competition (LiveQuizSession kind Competition)
+[*] --> Waiting : create course-scoped live quiz lobby
+Waiting --> Running : teacher starts; eligible active Live students only
+Running --> Ended : finalize same-course standings
+Ended --> [*]
+note right of Ended : Same LiveQuizSession lifecycle; no separate Competition entity. Correctness first, speed breaks ties.
 @enduml

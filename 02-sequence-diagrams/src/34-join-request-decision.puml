@@ -1,6 +1,7 @@
 @startuml 34-join-request-decision
 !include _style.iuml
 title Student requests to join → teacher accepts or declines
+caption Target design | Backend implementation requires verification
 
 actor "Student" as Student
 actor "Teacher" as Teacher
@@ -17,13 +18,13 @@ participant "Notification service" as Notify
 
 == Request ==
 Student -> Page : "Request to join" + optional message
-Page -> Client : requestToJoin(courseId, message)
+Page -> Client : requestToJoin(courseId, mode, message)
 Client -> API : POST /api/v1/courses/{id}/join-requests
-API -> Service : same checks as 31\n(halaqa live, gender, no open enrollment)
+API -> Service : check eligibility, gender, no open enrollment;\nLive seat or Replay enabled + published recordings
 alt check fails
   API --> Client : 403 / 409
 else ok
-  Service -> DB : INSERT enrollment (status = pending)
+  Service -> DB : UPSERT enrollment Pending; persist request and enrollment type
   Service -> Notify : teacher: "New join request"
   API --> Client : 201
   Page --> Student : "Request sent"
@@ -40,11 +41,11 @@ alt no
 else not pending
   API --> Client : 409
 else accept
-  Service -> DB : seat free?
-  alt full
+  Service -> DB : check Live seat only; for Replay recheck availability
+  alt eligibility no longer satisfied
     API --> Client : 409 full
   else
-    Service -> DB : status → active (or pending payment if paid)\ndecided_by, decided_at
+    Service -> DB : persist DecidedByUserId / DecidedAtUtc and approval\nActive only if free or required payment already succeeded; otherwise Pending
     Service -> Notify : student: "Accepted" (+ checkout link if paid)
     API --> Client : 200
   end

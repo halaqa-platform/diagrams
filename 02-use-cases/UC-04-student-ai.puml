@@ -13,6 +13,7 @@ rectangle Athar {
  usecase "Ask about Quran, Tafseer or Tajweed" as U20
  usecase "Open cited sources" as U21
  usecase "Reopen a conversation" as U22
+ usecase "Delete own conversation" as U23
 }
 Student --> U00
 Student --> U01
@@ -23,5 +24,7 @@ Student --> U12
 Student --> U20
 Student --> U21
 Student --> U22
+Student --> U23
+note bottom of U20 : MVP: Quran, Tafseer, Tajweed. Course content and quiz generation deferred.
 caption Partial implementation | Integration unverified
 @enduml

@@ -1,7 +1,7 @@
 @startuml 63-issue-student-certificate
 !include _style.iuml
 title Request and issue a student certificate
-caption SRS §3.1.9 / CT1, CT2, CT5 | Proposed workflow
+caption Target design | Backend implementation requires verification
 actor "Teacher" as u
 box "Frontend (React)" #EEF4FB
 participant "Certificate / badge screen" as f
@@ -12,26 +12,26 @@ participant "API endpoint" as a
 participant "Certificate service" as s
 end box
 database "Certificates / students" as d
-participant "Academy Admin" as p
+participant "Academy Admin / System Admin" as p
 participant "Background jobs / notifications" as w
 u -> f : Select student and request certificate
 f -> c : Submit certificate request
 c -> a : Submit certificate request
 a -> s : Validate milestone and request
-s -> d : Read student progress and academy mode
+s -> d : Read student progress, certificate type and nullable academy context
 d --> s : Eligibility and academy details
 alt Eligible request
-alt Individual academy
-s -> d : Approve request automatically
-else Academy requires approval
-s -> d : Save pending request
-s -> w : Notify academy admin
-p -> s : Admin submits approval or rejection
-s -> d : Save decision
+alt Encouragement or ordinary course completion
+s -> d : authorize direct issue by teacher
+else Formal Quran memorization, Ijazah or other important certificate
+s -> d : save Pending verification request
+s -> w : notify AcademyAdmin for academy course; SystemAdmin for independent
+p -> s : scoped admin submits approval or rejection
+s -> d : save decision and verifier
 end
-alt Approved
+alt Directly authorized or verification approved
 s -> s : Prepare certificate PDF and unique code
-s -> d : Save issued certificate and code
+s -> d : Save Issued certificate and code
 s -> w : Notify student
 else Rejected
 s -> d : Record rejection

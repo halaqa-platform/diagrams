@@ -1,6 +1,7 @@
 @startuml 11-independent-teacher-apply
 !include _style.iuml
 title Independent teacher applies (ID photos + certificates)
+caption Target design | Backend implementation requires verification
 
 actor Teacher
 box "Frontend (React)" #EEF4FB
@@ -16,7 +17,7 @@ database "SQL Server" as DB
 participant "File storage" as Files
 participant "Email sender" as Mail
 
-Teacher -> Page : choose "Independent"
+Teacher -> Page : choose "Independent" (new applicant or authenticated Student)
 Teacher -> Page : step 1 basic info
 Teacher -> Page : step 2 disciplines, years of experience,\nmode (+ city/address), qualifications
 Teacher -> Page : step 3 national ID front + back (JPG/PNG),\ncertificates (1–10 PDFs)
@@ -29,16 +30,15 @@ alt unreadable fields / files
 else ok
   API -> Service : ApplyAsync(request, files)
   Service -> DB : email / username / phone taken?
-  alt taken
-    API --> Client : 409 taken fields
-  else free
+  alt conflicting username/phone or unauthenticated existing account
+    API --> Client : 409 / authenticate existing account
+  else free or authenticated existing Student
     Service -> Files : check signatures, store ID photos + PDFs
     group one transaction
-      Service -> Identity : CreateAsync(user) — locked while pending
-      Service -> DB : INSERT Academies (type Individual, Pending)
+      Service -> Identity : create new applicant or retain existing Student account\n(new applicant locked; existing Student role stays usable)
       Service -> DB : INSERT TeacherApplications (Pending)\n+ disciplines + attachments (ID front/back, certificates)
     end
-    Service -> Mail : "application received" + verify link
+    Service -> Mail : application received; verification link only if email not confirmed
     API --> Client : 201
     Page --> Teacher : "Application sent"
   end

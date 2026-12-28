@@ -14,7 +14,7 @@ participant "Answer pipeline" as P5
 P0 -> P1 : Ask a question
 P1 -> P2 : Submit prompt
 P2 -> P3 : Request answer
-P3 -> P4 : Check configured allowance
+P3 -> P4 : Check configured per-user allowance; limit and time window TBD
 alt Limit exceeded
 P4 --> P3 : Deny request
 P3 --> P2 : Return rate limit response
@@ -26,5 +26,5 @@ P5 --> P3 : Return result
 P3 --> P2 : Send response
 P2 --> P1 : Display answer
 end
-caption Policy pending | Integration unverified
+caption Rate limit agreed; quota/window pending | Integration unverified
 @enduml

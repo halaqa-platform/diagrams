@@ -12,17 +12,32 @@ participant "Memberships" as P4
 end box
 actor "Reviewer" as P5
 P0 -> P1 : Select user or message and reason
-P1 -> P2 : Submit report
+P1 -> P2 : Submit report with message reference or scope
 P2 -> P3 : Send report details
-P3 -> P4 : Find shared academies
-P4 --> P3 : Return overlap
-alt Shared academy exists
-P3 -> P5 : Route to shared academy administrators
-else No shared academy
-P3 -> P5 : Route to system administrator
+P3 -> P4 : Verify reporter access and actual course/message context
+alt Invalid or unauthorized report
+P4 --> P3 : Deny report
+P3 --> P2 : Reject without exposing content
+P2 --> P1 : Show restriction
+else Valid report
+P4 --> P3 : Return verified context
+P3 -> P3 : Save UserReport Open and submitted MessageSnapshot if applicable
+alt Verified academy course context
+P3 -> P5 : Route to authorized AcademyAdmin of that course
+else Independent teacher or no academy context
+P3 -> P5 : Route to SystemAdmin
 end
 P3 --> P2 : Confirm receipt
-P2 --> P1 : Show submission confirmation
+P2 --> P1 : Show confirmation
+P5 -> P3 : Request report evidence
+P3 -> P4 : Verify assigned moderation scope
+alt Authorized reviewer
+P3 --> P5 : Return report and its evidence only
 P5 -> P3 : Dismiss or take action
-caption Proposed | Integration unverified
+P3 -> P3 : Save Dismissed or ActionTaken and reviewer audit fields
+else Unrelated reviewer
+P3 --> P5 : Deny
+end
+end
+caption Design confirmed | Implementation / integration unverified
 @enduml

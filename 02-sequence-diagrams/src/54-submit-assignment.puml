@@ -1,7 +1,7 @@
 @startuml 54-submit-assignment
 !include _style.iuml
 title Submit or resubmit an assignment
-caption SRS §3.1.3, §3.1.8 / AS5 | Proposed workflow
+caption Target design | Backend implementation requires verification
 actor "Student" as u
 box "Frontend (React)" #EEF4FB
 participant "Assignment screen" as f
@@ -16,9 +16,9 @@ u -> f : Choose assignment and attach work
 f -> c : Send submission
 c -> a : Send submission
 a -> s : Validate work and assignment
-s -> d : Load assignment, due date and enrollment
+s -> d : Load assignment, due date, active Live or Replay enrollment and payment entitlement
 d --> s : Assignment and prior submissions
-alt Submission accepted
+alt Eligible enrollment and submission accepted
 s -> s : Determine late flag from due date
 s -> d : Insert new submission attempt
 d --> s : Saved attempt and timestamp

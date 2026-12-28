@@ -11,6 +11,6 @@ skinparam ArrowColor #344054
 skinparam dpi 160
 title Enrollment Request
 [*] --> Pending : request approval-based course
-Pending --> Approved : teacher accepts / enroll if eligible
+Pending --> Approved : teacher accepts / record approval; activate only if required payment satisfied
 Pending --> Rejected : teacher declines / notify
 @enduml

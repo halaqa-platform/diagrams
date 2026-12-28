@@ -1,6 +1,7 @@
 @startuml 04-google-login
 !include _style.iuml
 title Continue with Google
+caption Target design | Backend implementation requires verification
 
 actor User
 participant "Google Identity" as Google
@@ -28,7 +29,7 @@ alt invalid token or email not verified by Google
 else valid
   Auth -> DB : user linked to this Google account,\nor with this email?
   alt existing account
-    Auth -> Auth : right portal? (else 401 invalid_credentials)
+    Auth -> Auth : requested portal among assigned roles? (else 401 invalid_credentials)
     opt locked (waiting for review / rejected)
       API --> Client : 403 with the review status
     end
@@ -49,7 +50,7 @@ else valid
   end
   Auth -> DB : mark email confirmed; INSERT RefreshTokens
   API --> Client : 200 { accessToken, user } + refresh cookie
-  Page -> Session : signIn(user, token)
+  Page -> Session : signIn(user, token, active portal)
   Page --> User : portal home
 end
 @enduml

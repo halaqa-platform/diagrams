@@ -12,6 +12,7 @@ rectangle Athar {
   usecase "Curate tags" as u3
   usecase "Manage badges" as u4
   usecase "Review user reports\nnot tied to an academy" as u5
+  usecase "Verify formal memorization, Ijazah and important independent certificates" as u6
 }
 s --> u0
 s --> u1
@@ -23,4 +24,5 @@ u0 ..> u1a : <<include>>
 u1 ..> u1a : <<include>>
 u0 --> mail : decision email
 u1 --> mail : decision email
+s --> u6
 @enduml

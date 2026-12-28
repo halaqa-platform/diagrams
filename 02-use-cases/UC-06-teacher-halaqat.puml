@@ -7,16 +7,16 @@ actor "Teacher" as a0
 actor "Academy Admin" as a1
 actor "Session provider" as a2
 rectangle Halaqa {
-  usecase "Create Halaqa proposal" as u0
-  usecase "Review Halaqa proposal" as u1
+  usecase "Propose academy course / publish independent course" as u0
+  usecase "Review academy course proposal" as u1
   usecase "Upload Halaqa materials" as u2
   usecase "Decide join requests" as u3
-  usecase "Schedule or cancel session" as u4
+  usecase "Schedule fixed-duration or continuous course sessions" as u4
   usecase "Host live session" as u5
   usecase "Record and correct attendance" as u6
   usecase "Record Quran progress" as u7
   usecase "Access session recordings" as u8
-  usecase "Launch live quiz" as u9
+  usecase "Launch same-course live quiz" as u9
 }
 a0 --> u0
 a1 --> u1

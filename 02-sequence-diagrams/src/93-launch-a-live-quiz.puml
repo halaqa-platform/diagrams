@@ -11,22 +11,32 @@ participant "Live quiz" as P3
 participant "Question bank" as P4
 end box
 actor "Students" as P5
-P0 -> P1 : Select quiz and launch
-P1 -> P2 : Submit quiz selection
-P2 -> P3 : Request live session
-P3 -> P4 : Validate supported questions
-alt Unsupported format
-P4 --> P3 : Return invalid question type
-P3 --> P2 : Reject launch
-P2 --> P1 : Explain allowed formats
-else Single choice or true or false
-P4 --> P3 : Return questions
-P3 -> P5 : Open lobby
-P5 -> P3 : Join live session
+P0 -> P1 : Select quiz in the current course session
+P1 -> P2 : Submit CourseSessionId and QuizId
+P2 -> P3 : Request live quiz launch
+P3 -> P4 : Verify course teacher, same-course session and published quiz format
+alt Wrong teacher, mismatched course or unsupported questions
+P4 --> P3 : Reject launch
+P3 --> P2 : Return restriction
+P2 --> P1 : Explain restriction
+else Authorized and SingleChoice or TrueFalse
+P4 --> P3 : Return eligible questions
+P3 -> P3 : Create Waiting LiveQuizSession with CourseSessionId
+P3 --> P2 : Return same-course lobby
+P2 --> P1 : Display lobby
+P5 -> P3 : Request lobby join
+P3 -> P3 : Check active Live enrollment in the same course and access eligibility
+alt Ineligible or Replay student
+P3 --> P5 : Reject without live question access
+else Eligible
+P3 -> P3 : Register LiveQuizParticipant once
+P3 --> P5 : Authorize join
+end
 P0 -> P1 : Start first question
 P1 -> P2 : Request opening
 P2 -> P3 : Open question with timer
-P3 -> P5 : Publish question and deadline
+P3 -> P3 : Mark Running; store question opening and deadline
+P3 -> P5 : Publish question only to authorized participants
 end
-caption Proposed | Integration unverified
+caption Design confirmed | Implementation / integration unverified
 @enduml

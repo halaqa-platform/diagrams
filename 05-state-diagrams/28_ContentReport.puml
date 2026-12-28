@@ -9,10 +9,11 @@ skinparam state {
 }
 skinparam ArrowColor #344054
 title Content report
-[*] --> open : Submit report
-open --> action_taken : Take action
-open --> dismissed : Dismiss
-dismissed --> [*] : Close
-action_taken --> [*] : Close
+[*] --> Open : Valid report and scoped routing
+Open --> ActionTaken : Authorized reviewer takes action
+Open --> Dismissed : Authorized reviewer dismisses
+Dismissed --> [*] : Close
+ActionTaken --> [*] : Close
+note right of Open : Assigned AcademyAdmin or SystemAdmin; submitted evidence only.
 caption Proposed | Integration unverified
 @enduml

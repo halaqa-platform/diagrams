@@ -16,8 +16,8 @@ P1 -> P2 : Load suggestions
 P2 -> P3 : Request personalized courses
 P3 -> P5 : Load onboarding preferences, level and progress
 P5 --> P3 : Return learner profile
-P3 -> P5 : Exclude unavailable courses and current enrollments
-P3 -> P5 : Exclude unmet prerequisites and dismissed courses
+P3 -> P5 : Exclude unavailable courses, existing enrollments, age/gender mismatches and full courses
+P3 -> P5 : Apply target prerequisite rules and CourseId NotInterested feedback
 P5 --> P3 : Return eligible courses
 P3 -> P4 : Rank using student level, preferences and matched tags
 P4 --> P3 : Return ordered courses and tag-based reasons
@@ -28,5 +28,6 @@ P1 -> P2 : Report impression
 P2 -> P3 : Record shown course
 P3 -> P5 : Save recommendation impression
 end
-caption Proposed | Integration unverified
+note over P3,P5: Course recommendations only. Prerequisites and waitlist remain target requirements; implementation unverified.
+caption Design confirmed | Implementation / integration unverified
 @enduml

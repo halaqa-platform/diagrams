@@ -1,6 +1,7 @@
 @startuml 03-login
 !include _style.iuml
 title Login (student / teacher / academy / system admin portals)
+caption Target design | Backend implementation requires verification
 
 actor User
 box "Frontend (React)" #EEF4FB
@@ -26,7 +27,7 @@ alt no such user
 else user found
   Auth -> Identity : IsLockedOutAsync
   alt locked (e.g. academy waiting for approval,\nteacher application pending/rejected)
-    Auth -> Identity : CheckPasswordAsync, role matches this portal?
+    Auth -> Identity : CheckPasswordAsync, requested portal is among assigned roles?
     alt wrong password or wrong portal
       API --> Client : 401 invalid_credentials
     end
@@ -40,17 +41,17 @@ else user found
       Auth -> Identity : AccessFailedAsync (count failures,\ntoo many → 403 locked_out)
       API --> Client : 401 invalid_credentials
     else right password
-      Auth -> Auth : role matches this portal?
+      Auth -> Auth : requested portal is among assigned roles?
       alt wrong portal
         API --> Client : 401 invalid_credentials\n(same answer, so the role is not revealed)
       else email not verified
         API --> Client : 403 email_not_confirmed
       else all good
         Auth -> DB : INSERT RefreshTokens (hash, device, expiry)
-        Auth --> API : JWT access token + refresh token
+        Auth --> API : JWT with assigned roles + refresh token
         API --> Client : 200 { accessToken, user }\nSet-Cookie: refresh token (httpOnly)
         Client --> Page : result
-        Page -> Session : signIn(user, token)
+        Page -> Session : signIn(user, token, active portal)
         Page --> User : go to ?next= page or the portal's home
       end
     end

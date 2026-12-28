@@ -11,14 +11,13 @@ skinparam ArrowColor #344054
 skinparam dpi 160
 title Notification Delivery
 [*] --> Queued : channel chosen by preferences
-[*] --> Skipped : channel not allowed\n(e.g. phone not confirmed)
+[*] --> Skipped : selected Email / Push unavailable / save SkipReason
 Queued --> Sent : provider accepted
 Queued --> Queued : temporary error\n(attempts + 1, backoff)
 Queued --> Failed : 3 attempts used\nor permanent error
-Sent --> Delivered : delivery receipt
 Sent --> Failed : bounce reported
 Failed --> [*] : fallback email delivery\nmay be queued
-Delivered --> [*]
+Sent --> [*]
 Skipped --> [*]
 note right of Failed : error and attempts are kept
 @enduml

@@ -16,4 +16,5 @@ Unconfirmed --> Unconfirmed : resend [eligible account] / attempt\nverification 
 Unconfirmed --> Confirmed : verify [valid Identity token] / set\nEmailConfirmed
 Unconfirmed --> Confirmed : Google sign-in [verified email and account\nnot locked] / link as applicable and\nconfirm
 Confirmed --> Confirmed : verify again [token still valid] / already\nconfirmed
+note right of Confirmed : Verification is one-time for the confirmed email, not a repeated login step. No cancellation transition.
 @enduml

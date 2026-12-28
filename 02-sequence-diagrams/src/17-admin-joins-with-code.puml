@@ -1,6 +1,7 @@
 @startuml 17-admin-joins-with-code
 !include _style.iuml
-title Admin signs up with an academy invitation code
+title Admin signs up with an academy invitation link
+caption Target design | Backend implementation requires verification
 
 actor "New admin" as Admin
 participant "Email inbox" as Inbox
@@ -16,18 +17,18 @@ end box
 database "SQL Server" as DB
 participant "Email sender" as Mail
 
-Inbox -> Admin : email "join <academy> as an admin" + code
-Admin -> Page : basic info (the invited email) + invitation code
+Inbox -> Admin : email "join <academy> as an admin" + link
+Admin -> Page : open link; enter basic info with the invited email
 Page -> Page : validate
 Page -> Client : joinAsAdmin(form)
 Client -> API : POST /api/v1/auth/register/admin
 note right of API : public, rate limited
 API -> Service : JoinAsync
-Service -> Service : validate basic info,\nnormalize code, hash it
-Service -> DB : open invitation: this CodeHash + email, role Admin,\nPending, not expired, academy approved?
+Service -> Service : validate basic info,\nhash invitation token from link
+Service -> DB : open invitation: this TokenHash + email, role Admin,\nPending, not expired, academy approved?
 alt none
-  API --> Client : 400 invitationCode invalid_invitation_code
-  Page --> Admin : error under the code
+  API --> Client : 400 token invalid_invitation_token
+  Page --> Admin : invalid or expired link
 else found
   Service -> DB : email / username / phone taken?
   alt taken
@@ -35,7 +36,7 @@ else found
   else free
     group one transaction
       Service -> Identity : CreateAsync(user)
-      Service -> Identity : AddOnlyRoleAsync("AcademyAdmin")
+      Service -> Identity : AddToRoleAsync("AcademyAdmin")
       Service -> DB : claim it: Status = Accepted\n(still pending? else nothing is created → 400)
       Service -> DB : INSERT AcademyAdmins (academy, user)
     end

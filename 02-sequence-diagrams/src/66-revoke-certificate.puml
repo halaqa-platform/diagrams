@@ -1,8 +1,8 @@
 @startuml 66-revoke-certificate
 !include _style.iuml
 title Revoke a student certificate
-caption ERD v5.6 / CT3 | Proposed workflow
-actor "Academy Admin" as u
+caption Target design | Backend implementation requires verification
+actor "Academy Admin / System Admin" as u
 box "Frontend (React)" #EEF4FB
 participant "Certificate / badge screen" as f
 participant "API client" as c
@@ -16,9 +16,9 @@ u -> f : Open issued certificate and enter reason
 f -> c : Submit revocation
 c -> a : Submit revocation
 a -> s : Process revocation
-s -> d : Load certificate and current status
+s -> d : Load certificate, current status and nullable academy; authorize reviewer for context
 d --> s : Certificate details
-alt Certificate can be revoked
+alt Issued certificate and scoped admin authorized
 s -> d : Save revoked time and reason
 d --> s : Revocation saved
 s --> a : Return revoked status

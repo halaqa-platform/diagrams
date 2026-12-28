@@ -13,33 +13,39 @@ end box
 database "SQL Server" as P5
 actor "Teacher" as P6
 actor "Reviewer" as P7
-P0 -> P1 : Send teacher a message
-P1 -> P2 : Submit course and recipient
+P0 -> P1 : Send course teacher a message
+P1 -> P2 : Submit CourseId, recipient and text
 P2 -> P3 : Request delivery
-P3 -> P4 : Verify active enrollment and course teacher
+P3 -> P4 : Verify active Live or Replay enrollment, course teacher and blocking
 alt Eligible without friendship
 P4 --> P3 : Allow delivery
-P3 -> P5 : Store course conversation
+P3 -> P5 : Get or create one DmConversation for unordered user pair
+P3 -> P5 : Save DirectMessage with CourseId
 P3 -> P6 : Deliver message
-P6 -> P3 : Reply
-P3 -> P5 : Store reply
+P6 -> P3 : Reply with same course context
+P3 -> P4 : Recheck context and blocking
+alt Eligible
+P3 -> P5 : Store reply in same conversation with CourseId
 P3 --> P2 : Return conversation update
 P2 --> P1 : Display reply
 else Not eligible
+P3 --> P6 : Deny reply
+end
+else Unauthorized or blocked
 P3 --> P2 : Deny delivery
 P2 --> P1 : Show restriction
 end
 opt Oversight request
-P7 -> P3 : Request teacher thread for review
+P7 -> P3 : Request messages for a verified CourseId
 P3 -> P4 : Check course affiliation and reviewer role
-alt Relevant academy admin for academy course or system admin for independent course
+alt Relevant AcademyAdmin or SystemAdmin for independent course
 P4 --> P3 : Allow scoped review
-P3 -> P5 : Read authorized teacher thread
+P3 -> P5 : Read only authorized messages with matching CourseId
 P5 --> P3 : Return permitted messages
-P3 -> P7 : Provide review access
-else Other reviewer
-P3 -> P7 : Deny access
+P3 -> P7 : Provide scoped review, not entire pair inbox
+else Unrelated reviewer
+P3 -> P7 : Deny
 end
 end
-caption Design confirmed | Integration unverified
+caption Design confirmed | Implementation / integration unverified
 @enduml

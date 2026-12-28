@@ -1,6 +1,7 @@
 @startuml 31-enroll-open-halaqa
 !include _style.iuml
 title Student enrolls in an open halaqa (live or replay)
+caption Target design | Backend implementation requires verification
 
 actor "Student" as Student
 box "Frontend (React)" #EEF4FB
@@ -14,7 +15,7 @@ end box
 database "SQL Server" as DB
 participant "Notification service" as Notify
 
-Student -> Page : "Enroll" (live, or replay if completed)
+Student -> Page : "Enroll" (live, or replay when teacher permits and published recordings exist)
 Page -> Client : enroll(courseId, { mode: live | replay })
 Client -> API : POST /api/v1/courses/{id}/enrollments
 API -> Service : EnrollAsync(courseId, studentId, mode)
@@ -24,14 +25,14 @@ alt not found / archived
 else join mode = Approval
   API --> Client : 409 → use "Request to join" (see 34)
 else mode = replay
-  note over Service : Replay → see 40 (only after the halaqa is completed).
+  note over Service : Replay: see 40. Course completion is not required.
 else live
   Service -> DB : student gender vs halaqa gender
   alt mismatch
     API --> Client : 403 gender_mismatch
     Page --> Student : "This halaqa is for brothers / sisters only"
   else ok
-    Service -> DB : open enrollment for student + halaqa?
+    Service -> DB : existing Pending/Active enrollment for student + course?
     alt exists
       API --> Client : 409 already_enrolled
     else none
@@ -41,11 +42,11 @@ else live
       else seat free
         note right of Service : Prerequisites are shown as text only;\nnot checked.
         alt halaqa is paid
-          Service -> DB : INSERT enrollment (status = pending payment)
+          Service -> DB : UPSERT enrollment (Pending; open course needs no approval; awaiting payment)
           API --> Client : 202 { enrollmentId, next: checkout }
           Page -> Page : go to checkout (see 32)
         else free
-          Service -> DB : INSERT enrollment (status = active)
+          Service -> DB : UPSERT enrollment (Active; no approval or payment required)
           Service -> Notify : student: "You are enrolled"\nteacher: new student
           API --> Client : 201 enrollment
           Page --> Student : "Enrolled" + next session time

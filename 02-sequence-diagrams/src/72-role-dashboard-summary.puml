@@ -1,7 +1,7 @@
 @startuml 72-role-dashboard-summary
 !include _style.iuml
 title Load the role dashboard summary
-caption SRS §3.1.11 | Proposed workflow
+caption Target design | Backend implementation requires verification
 actor "User" as u
 box "Frontend (React)" #EEF4FB
 participant "Profile / dashboard screen" as f
@@ -15,7 +15,7 @@ database "Dashboard source records" as d
 u -> f : Open dashboard
 f -> c : Request dashboard summary
 c -> a : Request dashboard summary
-a -> s : Select summary for current role
+a -> s : Validate chosen active role against assigned roles; select role-specific summary
 s -> d : Read relevant profile and activity totals
 d --> s : Summary data
 alt Data available

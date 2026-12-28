@@ -1,6 +1,7 @@
 @startuml 18-accept-invitation-link
 !include _style.iuml
 title Existing teacher accepts or declines an invitation from the email link
+caption Target design | Backend implementation requires verification
 
 actor Teacher
 participant "Email inbox" as Inbox
@@ -33,15 +34,14 @@ alt Accept
     alt no
       API --> Client : 404
       Page --> Teacher : "This invitation can't be used"
-    else account is not a Teacher (one role per account)
-      API --> Client : 409 role
-      Page --> Teacher : "This invitation is for a teacher account"
+    else existing account not eligible for Teacher role
+      API --> Client : 409 role_not_eligible
     else already an active member of this academy
       API --> Client : 409
       Page --> Teacher : "You are already in this academy"
     else yes
       Service -> DB : Status = Accepted
-      Service -> DB : INSERT AcademyTeacherMemberships\n(new row, also when they left before)
+      Service -> DB : create Teacher profile / add Teacher role if absent\nretain any Student role; create or reactivate membership
       API --> Client : 204
       Page --> Teacher : "You joined the academy"
     end

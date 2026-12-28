@@ -12,37 +12,44 @@ participant "Session service" as P4
 end box
 database "SQL Server" as P5
 participant "Session provider" as P6
-P0 -> P1 : Join partner session
-P1 -> P2 : Request session access
-P2 -> P3 : Submit session ID
-P3 -> P4 : Check caller and session
-P4 -> P5 : Load partner pair, link state and session availability
-P5 --> P4 : Return access details
-alt Participant in accepted pair and session available
-P4 -> P6 : Request meeting credentials
-alt Provider available
-P6 --> P4 : Return meeting access
-P4 --> P3 : Authorize join
-P3 --> P2 : Return join details
-P2 --> P1 : Open meeting inside Athar
-P1 --> P0 : Display session
-P4 -> P5 : Record attendance and start time
-opt Session finishes
-P1 -> P2 : End meeting
-P2 -> P3 : Submit session end
-P3 -> P4 : Finalize session
-P4 -> P5 : Save end time and duration
+P0 -> P1 : Create or join a partner meeting
+P1 -> P2 : Send StudyPartnerLinkId and optional session ID
+P2 -> P3 : Request session access
+P3 -> P4 : Check caller, link and meeting
+P4 -> P5 : Load partners, Active link state, block and friendship
+P5 --> P4 : Return scoped relationship
+alt Not an eligible partner or link not Active
+P4 --> P3 : Deny
+P3 --> P2 : Reject meeting access
+P2 --> P1 : Explain restriction
+else Active eligible pair
+alt Create new meeting
+P4 -> P5 : Create separate StudyPartnerSession for link
+P5 --> P4 : Return session ID
+else Join existing meeting
+P4 -> P5 : Load session belonging to link
+P5 --> P4 : Return session if available
 end
-else Provider unavailable
-P6 --> P4 : Report service failure
-P4 --> P3 : Return unavailable
+P4 -> P6 : Request meeting credentials for authorized participant
+alt Meeting available
+P6 --> P4 : Return scoped meeting access
+P4 --> P3 : Authorize join
+P3 --> P2 : Return session and join details
+P2 --> P1 : Open meeting inside Athar
+P1 --> P0 : Display meeting
+P6 -> P4 : Report confirmed participant join / leave
+P4 -> P5 : Upsert StudyPartnerSessionParticipant join/leave and actual attendance for this meeting
+opt Meeting ends
+P6 -> P4 : Report end
+P4 -> P5 : Set StudyPartnerSession.EndedAtUtc and DurationSeconds; preserve participant records
+P4 --> P3 : Confirm session closed; link stays Active
+end
+else Provider or session unavailable
+P6 --> P4 : Return unavailable
+P4 --> P3 : Return failure
 P3 --> P2 : Return failure
 P2 --> P1 : Offer retry
 end
-else No access
-P4 --> P3 : Deny meeting details
-P3 --> P2 : Return restriction
-P2 --> P1 : Explain unavailable session
 end
-caption Design confirmed | Integration unverified
+caption Design confirmed | Implementation / integration unverified
 @enduml

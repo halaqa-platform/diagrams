@@ -13,18 +13,30 @@ end box
 participant "Leaderboard" as P5
 P0 -> P1 : Select answer
 P1 -> P2 : Submit choice
-P2 -> P3 : Send question and choice
-alt Question closed or deadline passed
-P3 --> P2 : Reject late response
-P2 --> P1 : Show closed question
-else Within time limit
-P3 -> P4 : Evaluate answer and response time
-P4 --> P3 : Return earned points and speed bonus
-P3 -> P5 : Update live score only
-P5 --> P3 : Return new standings
-P3 --> P2 : Publish current ranking
+P2 -> P3 : Send LiveQuizSessionId, question and option
+P3 -> P3 : Verify same-course active Live enrollment and registered participant
+alt Unauthorized or Replay
+P3 --> P2 : Reject without answer access
+else Authorized participant
+P3 -> P3 : Verify question is open, deadline and one answer per participant/question
+alt Late, invalid option or duplicate answer
+P3 --> P2 : Reject invalid or duplicate scoring
+P2 --> P1 : Show current answer status
+else Valid answer
+P3 -> P4 : Evaluate correctness and response time
+P4 --> P3 : Return correctness points and ResponseMs separately
+P3 -> P3 : Save IsCorrect, correctness-only PointsAwarded and ResponseMs
+P3 -> P5 : Rank by total correctness points DESC; ties by total response time ASC
+P5 --> P3 : Return same-course standings
+P3 --> P2 : Return answer and ranking
 P2 --> P1 : Refresh scoreboard
-P1 --> P0 : View points and position
 end
-caption Proposed | Integration unverified
+end
+opt Quiz ends and CountsTowardGrade is true
+P3 -> P4 : Derive academic result from correctness only
+P4 --> P3 : Return separate academic score; speed has no effect on grade
+P3 -> P3 : Store academic result for normal grade release
+end
+caption Design confirmed | Implementation / integration unverified
+note over P3,P5 : Ranking: correctness first; speed only breaks equal correctness. Do not add speed bonus to points.
 @enduml

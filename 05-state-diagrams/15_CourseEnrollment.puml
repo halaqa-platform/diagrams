@@ -10,21 +10,18 @@ skinparam state {
 skinparam ArrowColor #344054
 skinparam dpi 160
 title Enrollment
-[*] --> Pending : request to join (approval halaqa)\nor paid enrollment waiting for payment
-[*] --> Active : enroll in a free open halaqa\n[gender matches, seat free, not enrolled]
-Pending --> Active : teacher accepts, or payment succeeded\n/ save decided_by
+[*] --> Pending : approval and/or payment required
+[*] --> Active : free Open course [eligible]
+Pending --> Pending : approval or verified payment recorded\n[another required gate remains open]
+Pending --> Active : approval granted or Open AND required payment satisfied
 Pending --> Rejected : teacher declines / save decided_by, reason
-Pending --> Cancelled : student cancels the request
-Active --> Paused : halaqa paused
-Paused --> Active : halaqa resumes
-Active --> Completed : halaqa completed
-Active --> Cancelled : student withdraws, or teacher / admin\nremoves / save ended_by, end_reason
-Paused --> Cancelled : student withdraws, or removed
-Rejected --> [*]
-Completed --> [*]
-Cancelled --> [*]
+Pending --> Dropped : student cancels
+Active --> Active : course completed / set CompletedAtUtc; preserve entitlement rules
+Active --> Dropped : student withdraws or authorized teacher/admin removes
+Rejected --> Pending : eligible rejoin reuses row
+Dropped --> Pending : eligible rejoin reuses row
+Dropped --> Active : free Open eligible rejoin
 note right of Active
-Only one open enrollment (pending, active
-or paused) per student and halaqa.
+Unique CourseId + StudentUserId row.\nLive and Replay differ by access permissions.\nCourse suspension does not invent an enrollment status.\nReplay requires teacher permission and a published recording; no completion prerequisite.
 end note
 @enduml

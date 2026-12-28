@@ -14,7 +14,7 @@ actor "Friends" as P5
 P0 -> P1 : Choose availability
 P1 -> P2 : Send Available, Do Not Disturb or Offline
 P2 -> P3 : Update presence
-P3 -> P4 : Resolve permitted friends
+P3 -> P4 : Resolve accepted, non-blocked friends allowed by visibility settings
 P4 --> P3 : Return recipients
 loop Each permitted friend
 P3 -> P5 : Publish current status

@@ -1,6 +1,7 @@
 @startuml 42-notification-dispatch
 !include _style.iuml
 title Notification dispatch: event → preferences → channels
+caption Target design | Backend implementation requires verification
 
 participant "Any feature service\n(enrollment, payment, session…)" as Source
 box "Backend (ASP.NET Core)" #FBF5EA
@@ -10,7 +11,6 @@ end box
 database "SQL Server" as DB
 participant "Email sender" as Mail
 participant "Web push" as Push
-participant "SMS / WhatsApp\nprovider" as Sms
 
 Source -> Service : Notify(userId, type, data)
 Service -> DB : INSERT Notification (in-app row, ReadAt = null)
@@ -21,11 +21,12 @@ end
 alt type is critical (security, payment failed…)
   Service -> Service : always add email, even if turned off
 end
-alt SMS / WhatsApp chosen but phone not confirmed
-  Service -> Service : drop that channel; delivery = skipped
-end
-loop each channel left
-  Service -> DB : INSERT NotificationDelivery (queued)
+loop each selected Email or Push channel
+  alt channel eligible (valid address/subscription and policy permits)
+    Service -> DB : INSERT NotificationDelivery (Queued)
+  else selected but unavailable
+    Service -> DB : INSERT NotificationDelivery (Skipped, SkipReason)
+  end
 end
 Service --> Source : done (does not wait for sending)
 
@@ -34,8 +35,7 @@ alt email
   Worker -> Mail : send
 else push
   Worker -> Push : send to each subscription
-else sms / whatsapp
-  Worker -> Sms : send
 end
-Worker -> DB : delivery → sent (failure → see 43)
+Worker -> DB : delivery Sent (failure: see 43)
+note over Service, DB : In-app always stored separately; SMS and WhatsApp deferred.
 @enduml

@@ -13,11 +13,14 @@ end box
 database "SQL Server" as P5
 P0 -> P1 : Open course leaderboard
 P1 -> P2 : Request standings
-P2 -> P3 : Send course ID
-P3 -> P5 : Load live quiz scores across the full course duration
-P5 --> P3 : Return eligible results
-alt Scores available
-P3 -> P4 : Accumulate points by student for this course
+P2 -> P3 : Send CourseId
+P3 -> P5 : Verify permitted access and load same-course correctness points and response times
+P5 --> P3 : Return course access and results
+alt Access denied
+P3 --> P2 : Reject request
+P2 --> P1 : Hide standings
+else Scores available
+P3 -> P4 : Sum correctness points by student for this course only; sort DESC then total response time ASC for ties
 P4 --> P3 : Return ranked totals
 P3 --> P2 : Return course standings
 P2 --> P1 : Show cumulative scores
@@ -25,5 +28,6 @@ else No scores
 P3 --> P2 : Return empty result
 P2 --> P1 : Show empty state
 end
-caption Design confirmed | Integration unverified
+note over P3,P5: Non-live standings are viewable by eligible Replay students; only Live quiz participants earn points. Separate from academic grades.
+caption Design confirmed | Implementation / integration unverified
 @enduml

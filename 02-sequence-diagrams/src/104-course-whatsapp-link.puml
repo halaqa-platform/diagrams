@@ -32,12 +32,12 @@ end
 P0 -> P1 : Request WhatsApp invitation
 P1 -> P2 : Load course link
 P2 -> P3 : Request link for current student
-P3 -> P4 : Check active enrollment in this course
-alt Not enrolled
+P3 -> P4 : Check Active Live enrollment in this exact course and applicable access
+alt Missing, inactive, unpaid/approval-blocked or Replay enrollment
 P4 --> P3 : Decline access
 P3 --> P2 : Deny without disclosing URL
 P2 --> P1 : Hide invitation
-else Enrolled
+else Eligible Active Live enrollment
 P4 --> P3 : Confirm enrollment
 P3 -> P5 : Read current invitation link
 P5 --> P3 : Return link if configured
@@ -51,5 +51,6 @@ P3 --> P2 : Report unavailable
 P2 --> P1 : Hide Join button
 end
 end
-caption Design confirmed | Integration unverified
+note over P3,P5: Replay access never includes WhatsApp; URL is optional and must not be returned to ineligible users.
+caption Design confirmed | Implementation / integration unverified
 @enduml

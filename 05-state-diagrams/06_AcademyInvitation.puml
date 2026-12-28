@@ -10,9 +10,9 @@ skinparam state {
 skinparam ArrowColor #344054
 skinparam dpi 160
 title Academy invitation (teacher or academy admin)
-[*] --> Pending : send [scoped admin; owner only for the\nadmin role; valid email; not already a member\nin this role; no active invite] /\nsave token and code hashes, attempt email
+[*] --> Pending : send [scoped admin; owner only for the\nadmin role; valid email; not already a member\nin this role; no active invite] /\nsave token hash, attempt email
 Pending --> Pending : resend [scoped admin and before expiry] /\nreplace token hash, extend expiry, attempt\nemail
-Pending --> Accepted : accept or sign up with code [matching invitee,\nactive token or code, approved academy] /\nteacher: create membership, Teacher role\nadmin: create admin row, AcademyAdmin role
+Pending --> Accepted : accept or sign up via link [matching invitee,\nactive single-use token, approved academy] /\nteacher: create membership, Teacher role\nadmin: create admin row, AcademyAdmin role
 Pending --> Declined : decline [matching invitee, active token,\napproved academy] / save decline
 Pending --> Cancelled : cancel (revoke) [scoped admin and before\nexpiry] / save cancellation
 Pending --> Expired : another send [matching pending invite has\nelapsed] / save expiry

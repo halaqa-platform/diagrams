@@ -11,15 +11,15 @@ box "Backend (ASP.NET Core)" #FBF5EA
 participant "API endpoint" as a
 participant "Report service" as s
 end box
-database "Grades / attendance" as d
+database "Grades / attendance / recording watch progress" as d
 u -> f : Select class and month
 f -> c : Request monthly report
 c -> a : Request monthly report
 a -> s : Build report for selected period
-s -> d : Read attendance and released grades
+s -> d : Read released grades and enrollment type; Live attendance or Replay recording watch progress
 d --> s : Report data
 alt Data available
-s -> s : Calculate monthly totals
+s -> s : Calculate monthly totals; Replay = watched / eligible published recordings in period, if denominator > 0
 s --> a : Return report preview
 a --> c : Display report
 c --> f : Return response

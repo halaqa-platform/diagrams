@@ -11,13 +11,13 @@ participant "Answer pipeline" as P3
 end box
 participant "Retriever" as P4
 participant "Model" as P5
-P0 -> P1 : Ask a question
+P0 -> P1 : Ask about Quran, Tafseer or Tajweed
 P1 -> P2 : Submit prompt
 P2 -> P3 : Forward question
 P3 -> P4 : Retrieve curated evidence
 P4 --> P3 : Return passages
 P3 -> P5 : Apply answer constraints
-alt Outside permitted scope
+alt Outside Quran, Tafseer or Tajweed (target scope)
 P5 --> P3 : OUT_OF_SCOPE
 else Insufficient support
 P5 --> P3 : NOT_FOUND
@@ -27,5 +27,6 @@ end
 P3 --> P2 : Validate response format
 P2 --> P1 : Display validated outcome
 P1 --> P0 : Read answer or refusal
-caption Partial implementation | Python pipeline only
+note over P3,P5: Course material retrieval, course summaries and generated course quizzes are deferred; scope gate is target policy.
+caption Partial implementation | Python pipeline only; target scope
 @enduml

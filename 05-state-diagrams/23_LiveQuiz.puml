@@ -9,11 +9,16 @@ skinparam state {
 }
 skinparam ArrowColor #344054
 title Live quiz
-[*] --> Lobby : Launch
-Lobby --> QuestionOpen : Open first question
-QuestionOpen --> QuestionClosed : Answer window closes
-QuestionClosed --> QuestionOpen : Next question
-QuestionClosed --> Finished : End after final question
-Finished --> [*] : Finalize
-caption Proposed | Integration unverified
+[*] --> Waiting : Authorized teacher launches same-course quiz
+Waiting --> Running : Start first question
+state Running {
+  [*] --> QuestionOpen
+  QuestionOpen --> QuestionClosed : Deadline / teacher closes
+  QuestionClosed --> QuestionOpen : Next question
+}
+Running --> Ended : End quiz
+Ended --> [*] : Finalize separate scores
+note right of Waiting : Only active Live students in the same course may join.
+note right of Ended : Rank by correctness points; ascending response time only breaks ties.\nGrade uses correctness only (if enabled).
+caption Design confirmed | Implementation / integration unverified
 @enduml

@@ -11,11 +11,11 @@ skinparam ArrowColor #344054
 title Feed post
 caption SRS §3.1.10 | FD4, FD5 | proposed
 [*] --> Pending : Student submits post
-[*] --> Published : Teacher or academy publishes post
-Pending --> Published : Teacher approves
+[*] --> Published : Teacher (including independent) or academy publishes post
+Pending --> Published : Authorized teacher / academy admin approves
 Pending --> Rejected : Teacher rejects
-Published --> Removed : Authorized moderation
+Published --> Published : Authorized moderation / set DeletedAtUtc; hide post
 Rejected --> [*]
 note right of Rejected : Rejected student post cannot be edited
-note right of Published : Certificate sharing is an optional academy action
+note right of Published : Personal posts default Friends; user can change audience. AcademyId nullable for independent.\nCertificate sharing optional and authorized.
 @enduml

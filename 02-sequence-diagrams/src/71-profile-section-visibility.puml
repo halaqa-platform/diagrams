@@ -1,7 +1,7 @@
 @startuml 71-profile-section-visibility
 !include _style.iuml
 title View profile sections by visibility
-caption SRS §3.1.11 | Proposed workflow
+caption Target design | Backend implementation requires verification
 actor "Viewer" as u
 box "Frontend (React)" #EEF4FB
 participant "Profile / dashboard screen" as f
@@ -16,9 +16,9 @@ u -> f : Open profile
 f -> c : Request profile sections
 c -> a : Request profile sections
 a -> s : Load requested profile view
-s -> d : Read profile and section visibility settings
+s -> d : Read public professional profile and personal section visibility settings
 d --> s : Profile data and settings
-alt Section visible to viewer
+alt Public professional profile or personal section visible to viewer
 s --> a : Return visible sections
 a --> c : Return profile view
 c --> f : Return response

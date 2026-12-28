@@ -17,9 +17,9 @@ P2 -> P3 : Submit activity
 P3 -> P5 : Persist progress
 P5 --> P3 : Confirm update
 P3 -> P4 : Make updated signals available
-P4 -> P5 : Read latest preferences and exclusions
-P5 --> P4 : Return eligible candidates
-P4 --> P2 : Return refreshed suggestions when requested
+P4 -> P5 : Read latest preferences, learning progress and CourseId exclusions
+P5 --> P4 : Return eligible course candidates
+P4 --> P2 : Return refreshed course suggestions when requested
 P2 --> P1 : Replace outdated list
 P1 --> P0 : View updated recommendations
 caption Proposed | Integration unverified

@@ -1,6 +1,7 @@
 @startuml 21-transfer-ownership
 !include _style.iuml
 title Transfer academy ownership (API only, no screen yet)
+caption Target design | Backend implementation requires verification
 
 actor Owner
 participant "API client" as Client
@@ -20,10 +21,12 @@ else caller is not the owner
   API --> Client : 403
 else new owner is the caller or not an active admin
   API --> Client : 400 invalid recipient
+else recipient already owns an academy
+  API --> Client : 409 one_academy_per_owner
 else ok
   group one transaction
     Service -> DB : lock the academy row
-    Service -> DB : recheck recipient is still an active admin
+    Service -> DB : recheck active admin and no other owned academy
     Service -> DB : UPDATE Academies SET OwnerUserId = newOwner\nWHERE OwnerUserId = caller
   end
   alt someone changed it meanwhile

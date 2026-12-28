@@ -10,12 +10,14 @@ skinparam state {
 skinparam ArrowColor #344054
 title Study partner link
 state Pending
-note right of Pending : Same-gender friends with a shared course, group or teacher recommendation.
-[*] --> Pending : Eligible pair
-Pending --> Accepted : Invitee accepts
+note right of Pending : Same-gender friends; same course OR valid teacher recommendation. No group-only eligibility.
+[*] --> Pending : Eligible pair requests
+Pending --> Active : Invitee accepts [eligibility rechecked]
 Pending --> Declined : Invitee declines
 Declined --> [*] : Close
-Accepted --> Ended : Either partner ends
+Active --> Active : Create / finish individual StudyPartnerSession
+Active --> Ended : Either partner ends or block
 Ended --> [*] : Close
-caption Design confirmed | Integration unverified
+note right of Active : Multiple active links allowed; each meeting is independent.
+caption Design confirmed | Implementation / integration unverified
 @enduml

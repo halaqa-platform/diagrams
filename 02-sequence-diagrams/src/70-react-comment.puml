@@ -1,7 +1,7 @@
 @startuml 70-react-comment
 !include _style.iuml
 title React or comment on a post
-caption ERD v5.6 / FD3 | Proposed workflow
+caption Target design | Backend implementation requires verification
 actor "User" as u
 box "Frontend (React)" #EEF4FB
 participant "Feed screen" as f
@@ -13,6 +13,11 @@ participant "Feed service" as s
 end box
 database "Posts / reactions / comments" as d
 u -> f : Open published post
+f -> c : request post with viewer context
+c -> a : load post
+a -> s : verify audience and blocking
+s -> d : read published post + viewer eligibility
+alt viewer authorized
 alt React
 u -> f : Choose reaction
 f -> c : Submit reaction
@@ -33,4 +38,9 @@ s --> a : Return updated counts or comment
 a --> c : Refresh post
 c --> f : Return response
 f --> u : Display updated interaction
+else viewer not authorized
+  s --> a : deny view / interaction
+  a --> c : unavailable
+  c --> f : hide post
+end
 @enduml

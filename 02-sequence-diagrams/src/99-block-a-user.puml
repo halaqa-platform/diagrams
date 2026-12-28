@@ -13,13 +13,13 @@ database "SQL Server" as P4
 P0 -> P1 : Block a user
 P1 -> P2 : Send target ID
 P2 -> P3 : Request block
-P3 -> P4 : Save block and remove existing friendship
-P4 --> P3 : Confirm relationship update
+P3 -> P4 : Save block, mark friendship Removed and end active StudyPartnerLink for this pair
+P4 --> P3 : Confirm block and ended links
 P3 --> P2 : Return blocked state
-P2 --> P1 : Remove friend and disable messaging
+P2 --> P1 : Remove friend, disable messaging and new partner sessions
 opt Later messaging attempt
 P2 -> P3 : Check contact eligibility
-P3 -> P4 : Read block and friendship state
+P3 -> P4 : Read block, friendship and partner link state
 P4 --> P3 : Contact restricted
 P3 --> P2 : Reject delivery
 P2 --> P1 : Show unavailable action

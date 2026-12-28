@@ -14,7 +14,7 @@ rectangle Athar {
   usecase "Apply as independent teacher" as u5
   usecase "Upload ID photos and certificates" as u5a
   usecase "Check application status" as u5b
-  usecase "Join an academy with an invitation code\n(teacher or admin)" as u7
+  usecase "Join an academy with an invitation link\n(teacher or admin)" as u7
   usecase "Verify email" as u3a
   usecase "Verify a certificate" as u6
 }

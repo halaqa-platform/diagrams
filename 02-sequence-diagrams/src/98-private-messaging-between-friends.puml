@@ -10,6 +10,7 @@ box "Backend (ASP.NET Core)" #FBF5EA
 participant "Messaging" as P3
 participant "Relationships" as P4
 end box
+database "SQL Server" as P6
 actor "Friend" as P5
 P0 -> P1 : Send direct message
 P1 -> P2 : Submit recipient and text
@@ -20,10 +21,20 @@ P3 --> P2 : Reject message
 P2 --> P1 : Display contact restriction
 else Eligible friends
 P4 --> P3 : Confirm private channel
+P3 -> P6 : Get or create one DmConversation for unordered user pair
+P3 -> P6 : Store DirectMessage with CourseId null for peer DM
 P3 -> P5 : Deliver private message
-P5 -> P3 : Reply under the same restrictions
+P5 -> P3 : Reply
+P3 -> P4 : Recheck friendship and blocking
+alt Still eligible
+P3 -> P6 : Store reply in the same pair conversation
+P3 -> P0 : Deliver reply
+else Contact no longer allowed
+P3 --> P5 : Reject reply
+end
 P3 --> P2 : Return conversation update
 P2 --> P1 : Show private thread
 end
-caption Proposed | Integration unverified
+note over P3,P6: Peer messages stay private. A report exposes only submitted evidence, not the inbox.
+caption Design confirmed | Implementation / integration unverified
 @enduml

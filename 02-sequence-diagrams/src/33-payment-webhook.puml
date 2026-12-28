@@ -1,6 +1,7 @@
 @startuml 33-payment-webhook
 !include _style.iuml
 title Payment gateway webhook (idempotent)
+caption Target design | Backend implementation requires verification
 
 participant "Payment gateway" as Gateway
 box "Backend (ASP.NET Core)" #FBF5EA
@@ -25,15 +26,23 @@ else valid
     alt unknown payment
       Service -> DB : COMMIT (event kept for audit)
       API --> Gateway : 200
-    else succeeded
+    else succeeded but reference, amount or currency mismatch
+      Service -> DB : retain prior status and record mismatch; COMMIT
+      API --> Gateway : 200 (never grant access)
+    else succeeded and reference / amount / currency match
       Service -> DB : Payment → Succeeded
       alt per-session payment
-        Service -> DB : enrollment → active / session marked paid
+        Service -> DB : mark required session payment succeeded
       else monthly
         Service -> DB : Subscription → active\n(or past_due → active), next due date
       end
+      alt enrollment eligible and approval granted (or Open) and required payment satisfied
+        Service -> DB : enrollment Active; set StartDate on initial activation
+      else approval missing / Dropped / payment gate incomplete
+        Service -> DB : retain existing enrollment status; no access granted
+      end
       Service -> DB : COMMIT
-      Service -> Notify : student: receipt\nacademy admin: new transaction
+      Service -> Notify : student: receipt\nauthorized payee: new transaction
       API --> Gateway : 200
     else failed
       Service -> DB : Payment → Failed; COMMIT

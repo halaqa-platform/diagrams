@@ -14,7 +14,7 @@ end box
 database "Sessions / attendance" as d
 participant "Session provider" as p
 p -> s : Send student join event
-s -> d : Match event to live enrollment
+s -> d : Match event to active eligible Live enrollment only
 d --> s : Enrollment and session
 alt Eligible enrollment
 s -> d : Record observed attendance
@@ -26,9 +26,9 @@ u -> f : Open attendance and submit correction
 f -> c : Send corrected attendance status
 c -> a : Send corrected attendance status
 a -> s : Process correction
-s -> d : Load session and teacher assignment
+s -> d : Load session, teacher assignment and Live enrollment
 d --> s : Teaching scope and attendance
-alt Teacher can correct this session
+alt Teacher can correct attendance of Live student in this session
 s -> d : Save present, absent, late or excused
 d --> s : Saved status
 s --> a : Updated attendance
@@ -41,4 +41,5 @@ a --> c : Return failure
 c --> f : Return response
 f --> u : Show message
 end
+note over s,d : Replay students have recording watch coverage, never live attendance.
 @enduml

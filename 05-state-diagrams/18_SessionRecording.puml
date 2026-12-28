@@ -12,9 +12,11 @@ title Session recording
 caption SRS §3.1.4 | proposed processing states
 [*] --> Processing : Session ends and retrieval begins
 Processing --> Processing : Provider says recording is not ready
-Processing --> Published : Recording available / save reference
+Processing --> Ready : Recording available / save reference
+Ready --> Published : publish recording
 Processing --> Failed : Retrieval fails
 Failed --> Processing : Retry retrieval if supported
 Published --> [*]
-note right of Published : Playback also depends on enrollment period
+note right of Published : Playback also depends on enrollment period. Replay can open at first publication if enabled.
+note bottom of Published : Actual unique watch intervals per student / recording. Watched at >=90%; separate from live attendance; watched/eligible count substitutes for weighted Replay attendance.
 @enduml

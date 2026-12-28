@@ -1,8 +1,8 @@
 @startuml 67-publish-feed-post
 !include _style.iuml
 title Publish a teacher or academy post to the feed
-caption SRS §3.1.10 | Proposed workflow
-actor "Teacher or Academy Admin" as u
+caption Target design | Backend implementation requires verification
+actor "Teacher / Academy Admin" as u
 box "Frontend (React)" #EEF4FB
 participant "Feed screen" as f
 participant "API client" as c
@@ -13,11 +13,11 @@ participant "Feed service" as s
 end box
 database "Feed posts" as d
 u -> f : Compose post
-f -> c : Submit text and selected media reference
+f -> c : Submit content, media, selected audience and optional course/academy context
 c -> a : Submit text and selected media reference
-a -> s : Validate post content
+a -> s : Validate content, author role and audience context
 alt Valid post
-s -> d : Save published post with author and time
+s -> d : Save published post with AuthorUserId; AcademyId nullable\nPersonal posts default Friends, author may change visibility
 d --> s : Post ID
 s --> a : Return published post
 a --> c : Return success

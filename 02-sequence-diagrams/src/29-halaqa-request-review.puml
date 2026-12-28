@@ -1,6 +1,7 @@
 @startuml 29-halaqa-request-review
 !include _style.iuml
-title Teacher proposes a halaqa → academy admin approves or rejects
+title Publish an independent course or request academy approval
+caption Target design | Backend implementation requires verification
 
 actor "Teacher" as Teacher
 actor "Academy admin" as Admin
@@ -16,15 +17,17 @@ database "SQL Server" as DB
 participant "Email sender" as Mail
 
 == Submit ==
-Teacher -> Page : title, description, dates, weekdays, time,\ncapacity, join mode, level, tags
+Teacher -> Page : title, description, start date, optional end date,\nfixed-duration or continuous, schedule, join mode, level, tags
 Page -> Client : submitRequest(input)
 Client -> API : POST /api/v1/course-requests
-API -> DB : active memberships in approved academies
-alt none
-  API --> Client : 404
-else more than one and no academyId
-  API --> Client : 400 academyId "Choose which academy"
-else one academy
+API -> DB : selected academy membership OR independent verified discipline
+alt independent, verified discipline, AcademyId = NULL
+  API -> Schedule : validate fixed-duration or continuous schedule
+  API -> DB : create approved Course directly, AcademyId = NULL
+  API --> Client : 201 course
+else independent discipline not verified / invalid academy
+  API --> Client : 403
+else academy selected and membership active
   API -> Schedule : Parse + Generate (valid schedule?)
   API -> DB : tags exist and active? (≤ 100, distinct)
   alt invalid
@@ -33,10 +36,6 @@ else one academy
     API -> DB : INSERT CourseRequests (Status = Pending)
     API --> Client : 201 request
   end
-end
-
-alt individual academy (independent teacher)
-  note over API, DB : Auto-approved: the halaqa is created at once,\nno admin review.
 end
 
 == Review ==
@@ -55,7 +54,7 @@ else Approved
   alt no
     API --> Client : 409
   else yes
-    API -> Schedule : Generate(details) → sessions
+    API -> Schedule : Generate fixed schedule or rolling continuous sessions
     API -> DB : INSERT Courses + CourseSessions + CourseTags
     API -> DB : request Approved, ReviewedBy, ReviewedAt
     API -> Mail : "Your halaqa was approved"

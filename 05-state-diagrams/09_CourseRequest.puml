@@ -12,10 +12,10 @@ skinparam dpi 160
 title Halaqa publish status
 [*] --> Draft : teacher starts a proposal
 Draft --> Draft : edit details, schedule, tags
-Draft --> Pending : submit [active teacher of an approved\nacademy, valid schedule and tags]
-Draft --> Approved : submit in an individual academy\n(independent teacher) / auto-approve,\ncreate halaqa and sessions
+Draft --> Pending : submit [active teacher of an approved\nacademy, valid fixed-duration / continuous schedule and tags]
 Pending --> Approved : academy admin approves [teacher still a\nmember, tags still active] / create halaqa\nand sessions, email teacher
 Pending --> Rejected : academy admin rejects [reason up to\n500 chars] / save reason, email teacher
+note right of Draft : Independent verified teacher publishes directly with AcademyId NULL.\nNo academy CourseRequest is created.
 Approved --> [*]
 Rejected --> [*]
 @enduml

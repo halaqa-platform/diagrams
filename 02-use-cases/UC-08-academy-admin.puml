@@ -6,13 +6,13 @@ actor "Academy Admin" as a
 actor "Academy owner" as o
 rectangle Athar {
   usecase "Edit academy profile" as u0
-  usecase "Invite teachers" as u1
-  usecase "Invite admins\n(and resend / cancel them)" as u1a
+  usecase "Invite teachers via link" as u1
+  usecase "Invite admins via link\n(and resend / cancel them)" as u1a
   usecase "Resend / cancel teacher invitations" as u1b
   usecase "View and manage members" as u2
   usecase "Transfer ownership" as u2b
   usecase "Approve or reject halaqat" as u3
-  usecase "Approve certificates" as u4
+  usecase "Verify formal memorization, Ijazah and important academy certificates" as u4
   usecase "View payments and transactions" as u5
   usecase "Export transactions CSV" as u5a
   usecase "View academy reports" as u6

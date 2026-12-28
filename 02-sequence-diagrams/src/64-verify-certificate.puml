@@ -1,7 +1,7 @@
 @startuml 64-verify-certificate
 !include _style.iuml
 title Verify a certificate using its code
-caption SRS §3.1.9 | Proposed workflow
+caption Target design | Backend implementation requires verification
 actor "Visitor" as u
 box "Frontend (React)" #EEF4FB
 participant "Certificate / badge screen" as f
@@ -18,15 +18,16 @@ c -> a : Request certificate verification
 a -> s : Look up code
 s -> d : Find issued certificate by code
 d --> s : Matching record or no match
-alt Valid and not revoked
+alt Issued and not revoked; verification code valid
 s --> a : Return verification details
 a --> c : Return valid result
 c --> f : Return response
 f --> u : Display certificate verification
-else Unknown or revoked
+else Unknown, pending, rejected, or revoked
 s --> a : Return invalid or revoked result
 a --> c : Return result
 c --> f : Return response
 f --> u : Display verification outcome
 end
+note over s,d : Public code checks confirm an issued record; they do not replace required pre-issue admin review for formal memorization or Ijazah.
 @enduml

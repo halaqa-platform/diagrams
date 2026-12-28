@@ -10,19 +10,20 @@ box "Backend (ASP.NET Core)" #FBF5EA
 participant "Recommendations" as P3
 end box
 database "SQL Server" as P4
-P0 -> P1 : Select Not interested
+P0 -> P1 : Select Not Interested on a course recommendation
 P1 -> P2 : Identify displayed course
-P2 -> P3 : Submit exclusion
-P3 -> P4 : Save student and course exclusion
+P2 -> P3 : Submit CourseId exclusion
+P3 -> P4 : Upsert RecommendationFeedback(StudentUserId, CourseId, NotInterested)
 P4 --> P3 : Confirm write
 P3 --> P2 : Confirm exclusion
 P2 --> P1 : Remove suggestion
 P0 -> P1 : Reload recommendations
 P1 -> P2 : Request updated list
 P2 -> P3 : Get suggestions
-P3 -> P4 : Filter excluded courses
+P3 -> P4 : Filter excluded CourseIds only
 P4 --> P3 : Return remaining candidates
 P3 --> P2 : Return filtered list
 P2 --> P1 : Render updated cards
-caption Proposed | Integration unverified
+note over P1,P4: No Not Interested action or filter for flashcard decks.
+caption Design confirmed | Implementation / integration unverified
 @enduml

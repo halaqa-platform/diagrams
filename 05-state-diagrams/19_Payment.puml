@@ -17,4 +17,5 @@ Succeeded --> Refunded : webhook: refunded [signature valid]
 Failed --> [*]
 Refunded --> [*]
 note bottom of Pending : Coming back from the gateway proves nothing;\nonly the webhook changes the status. Each\ngateway event is handled once.
+note right of Succeeded : Payment success activates enrollment only if required approval also exists.
 @enduml

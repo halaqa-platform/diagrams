@@ -1,6 +1,7 @@
 @startuml 32-checkout-pricing-model
 !include _style.iuml
 title Student chooses a pricing model → redirect to the payment gateway
+caption Target design | Backend implementation requires verification
 
 actor "Student" as Student
 box "Frontend (React)" #EEF4FB
@@ -22,7 +23,7 @@ Student -> Page : pick model
 Page -> Client : checkout(enrollmentId, { model })
 Client -> API : POST /api/v1/enrollments/{id}/checkout
 API -> Service : BeginCheckoutAsync
-Service -> DB : enrollment belongs to student,\nstatus = pending payment?
+Service -> DB : enrollment belongs to student,\nstatus Pending, required approval granted (or Open), payment due?
 alt no
   API --> Client : 404 / 409
 else model not offered by this halaqa
@@ -37,7 +38,7 @@ else ok
   Student -> Gateway : enters card details on the gateway page
   Gateway -> Page : redirect to success / cancel URL
   Page -> Client : getEnrollment(id) (poll a few times)
-  note over Page, Gateway : The redirect proves nothing. Only the webhook (33)\nmarks the payment Succeeded and activates the enrollment.
+  note over Page, Gateway : The redirect proves nothing. Only the webhook (33)\nmarks Payment Succeeded; activate only if approval and all required payment gates are satisfied.
   Page --> Student : "Payment processing…" → "Enrolled" when active
 end
 @enduml

@@ -1,6 +1,6 @@
 @startuml 36-subscription-past-due
 !include _style.iuml
-title Subscription becomes past_due → academy admin notified
+title Subscription becomes past_due → authorized course owner notified
 
 participant "Scheduled job\n(hourly)" as Job
 box "Backend (ASP.NET Core)" #FBF5EA
@@ -8,14 +8,14 @@ box "Backend (ASP.NET Core)" #FBF5EA
 end box
 database "SQL Server" as DB
 participant "Notification service" as Notify
-actor "Academy admin" as Admin
+actor "Academy admin / independent teacher" as Admin
 actor "Student" as Student
 
 Job -> Service : run
 Service -> DB : subscriptions WHERE status = active\nAND DueAt < now AND no succeeded payment for period
 loop each
   Service -> DB : status → past_due (MarkPastDue)
-  Service -> Notify : academy admins: "<student> is past due for <halaqa>"
+  Service -> Notify : authorized academy admin / independent teacher: "<student> is past due for <halaqa>"
   Service -> Notify : student: "Your payment is overdue" + pay link
 end
 Notify -> Admin : in-app + email

@@ -1,6 +1,7 @@
 @startuml 13-review-teacher-application
 !include _style.iuml
 title System Admin reviews a teacher application
+caption Target design | Backend implementation requires verification
 
 actor "System Admin" as Admin
 box "Frontend (React)" #EEF4FB
@@ -35,7 +36,7 @@ alt Approve
   alt applicant email not verified
     API --> Review : 409
   else ok
-    Service -> DB : application Approved, create Teacher row\n+ disciplines, their Individual academy Approved,\nrole Teacher (their only role), unlock the account
+    Service -> DB : application Approved, create Teacher profile if needed\n+ verified independent disciplines; add Teacher role, retain Student\nunlock new applicant; no Academy row
     Service -> Mail : approval email
     API --> Review : 200
   end

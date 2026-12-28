@@ -12,13 +12,13 @@ participant "Access policy" as P4
 end box
 database "SQL Server" as P5
 P0 -> P1 : Select deck and target
-P1 -> P2 : Choose entire course or individual learner
+P1 -> P2 : Choose whole course, selected enrolled students or one learner
 P2 -> P3 : Submit assignment
-P3 -> P4 : Verify course teacher and recipient scope
+P3 -> P4 : Verify assigning teacher and deck; validate each selected student belongs to the course
 alt Authorized
-P3 -> P5 : Save assignment for selected recipients
+P3 -> P5 : Save one FlashcardAssignment per selected learner (CourseId + StudentUserId); no Group entity
 P5 --> P3 : Confirm assignment
-P3 --> P2 : Return assignment ID
+P3 --> P2 : Return assignment ID(s)
 P2 --> P1 : Show assigned deck
 else Unauthorized
 P3 --> P2 : Deny assignment
@@ -26,11 +26,11 @@ P2 --> P1 : Show restriction
 end
 opt Later progress request
 P0 -> P1 : View assigned deck progress
-P1 -> P2 : Request assignment summary
-P2 -> P3 : Submit assignment ID
+P1 -> P2 : Request assignment summary for assignment ID(s)
+P2 -> P3 : Submit assignment ID(s)
 P3 -> P4 : Verify assigning teacher and deck scope
 alt Authorized
-P3 -> P5 : Read progress for assigned learners only
+P3 -> P5 : Read FlashcardReview by learner and card for assigned deck/recipients only
 P5 --> P3 : Return review summary
 P3 --> P2 : Return permitted progress
 P2 --> P1 : Show learner progress
@@ -40,4 +40,5 @@ P2 --> P1 : Hide progress
 end
 end
 caption Design confirmed | Integration unverified
+note over P3,P5 : Whole-course assignment may use CourseId with StudentUserId null.\nSelected course recipients retain both IDs; progress is restricted to assigned learners.
 @enduml

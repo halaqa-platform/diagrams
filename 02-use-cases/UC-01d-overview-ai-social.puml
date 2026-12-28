@@ -12,12 +12,12 @@ actor "RAG chatbot" as rag <<system>>
 rectangle Athar {
   package "Tajweed AI & Chatbot" {
     usecase "Recite and get feedback" as u1
-    usecase "Ask the chatbot" as u2
+    usecase "Ask Quran, Tafsir or Tajweed chatbot" as u2
   }
   package "Social & Feed" {
     usecase "Friends, messages, feed,\nstudy partners" as u3
     usecase "Message students, approve posts,\noversee study partners" as u4
-    usecase "Post on the academy feed" as u5
+    usecase "Publish authorized feed posts" as u5
   }
 }
 
@@ -28,4 +28,5 @@ teacher --> u4
 admin --> u5
 u1 --> tajweed
 u2 --> rag
+teacher --> u5
 @enduml

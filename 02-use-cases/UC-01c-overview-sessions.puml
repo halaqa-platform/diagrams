@@ -6,18 +6,19 @@ title System overview (3/4): live sessions and assessment
 actor "Student" as student
 actor "Teacher" as teacher
 actor "Academy Admin" as admin
+actor "System Admin" as sysadmin
 actor "Visitor" as visitor
 actor "RTC SDK\n(live sessions)" as rtc <<system>>
 
 rectangle Athar {
   package "Live Sessions" {
-    usecase "Attend live sessions, watch recordings" as u1
+    usecase "Attend Live sessions / watch recordings and track coverage" as u1
     usecase "Run sessions, take attendance" as u2
   }
   package "Assessment & Certificates" {
     usecase "Submit work, take quizzes,\nsee grades and certificates" as u3
-    usecase "Set work and quizzes, grade,\nrequest certificates" as u4
-    usecase "Approve certificates" as u5
+    usecase "Set work and quizzes, grade,\nissue ordinary / request formal memorization or Ijazah" as u4
+    usecase "Verify formal memorization, Ijazah and other important certificates" as u5
     usecase "Verify a certificate" as u6
   }
 }
@@ -30,4 +31,7 @@ admin --> u5
 visitor --> u6
 u1 --> rtc
 u2 --> rtc
+sysadmin --> u5 : independent context
+note right of u1 : Replay excludes live sessions and live quizzes; recording coverage >=90%.
+note right of u4 : If attendance is weighted, Replay uses fraction of eligible published recordings watched.
 @enduml

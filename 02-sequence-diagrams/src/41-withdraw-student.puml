@@ -1,6 +1,7 @@
 @startuml 41-withdraw-student
 !include _style.iuml
 title Student withdraws, or teacher / admin removes a student from a halaqa
+caption Target design | Backend implementation requires verification
 
 actor "Student / teacher /\nacademy admin" as Actor
 box "Frontend (React)" #EEF4FB
@@ -26,11 +27,11 @@ else enrollment not active / pending
 else removed by staff without reason
   API --> Client : 400 reason
 else ok
-  Service -> DB : status → cancelled, ended_at,\nended_by = caller, end_reason
+  Service -> DB : status Dropped, EndDate,\nended_by = caller, end_reason
   Service -> DB : monthly subscription → cancel at period end
   Service -> Notify : the other side (student or teacher)
   API --> Client : 200
   Page --> Actor : list updated
 end
-note over Service, DB : The row is kept for history and reports.\nA new enrollment later is a new row (only one open enrollment at a time).
+note over Service, DB : The row is kept for history and reports.\nRejoining reuses the unique CourseId + StudentUserId enrollment row.
 @enduml

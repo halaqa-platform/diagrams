@@ -12,12 +12,13 @@ skinparam dpi 160
 title Halaqa running status
 [*] --> Planned : halaqa approved
 Planned --> Active : first session starts
-Planned --> Cancelled : academy cancels before start
-Active --> Paused : teacher leaves with no replacement,\nor academy pauses
-Paused --> Active : new teacher assigned, or academy resumes
-Active --> Completed : last session held (end date reached)
-Active --> Cancelled : academy cancels
-Paused --> Cancelled : academy cancels
-Completed --> [*] : replay can be bought
+Planned --> Cancelled : authorized academy admin or independent teacher cancels before start
+Active --> Paused : teacher leaves with no replacement,\nor authorized owner pauses
+Paused --> Active : new teacher assigned, or authorized owner resumes
+Active --> Completed : fixed-duration: last session / end date; continuous: explicit completion
+Active --> Cancelled : authorized owner cancels
+Paused --> Cancelled : authorized owner cancels
+Completed --> [*]
 Cancelled --> [*]
+note right of Active : Replay enrollment may open as soon as teacher permits it and a published recording exists. Course completion is not required.
 @enduml

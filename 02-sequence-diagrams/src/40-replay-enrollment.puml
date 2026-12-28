@@ -1,6 +1,7 @@
 @startuml 40-replay-enrollment
 !include _style.iuml
 title Replay enrollment → one-time payment
+caption Target design | Backend implementation requires verification
 
 actor "Student" as Student
 box "Frontend (React)" #EEF4FB
@@ -19,23 +20,32 @@ Student -> Page : "Get the replay"
 Page -> Client : enroll(courseId, { mode: replay })
 Client -> API : POST
 API -> Service : EnrollAsync(replay)
-Service -> DB : halaqa status = completed?
-alt not completed
-  API --> Client : 409 not_completed
+Service -> DB : AllowReplayEnrollment = true and at least one published recording?
+alt replay unavailable
+  API --> Client : 409 replay_unavailable
 else
   Service -> DB : gender check; already has replay access?
   alt fails
     API --> Client : 403 / 409
   else ok
-    Service -> DB : INSERT enrollment (mode = replay, pending payment)
-    Service -> Pay : BeginCheckout(one-time replay price)
-    Pay -> Gateway : create checkout
-    API --> Client : 200 { checkoutUrl }
-    Page -> Gateway : redirect
-    Gateway -> Pay : webhook succeeded (see 33)
-    Pay -> DB : enrollment → active (replay)
-    Page --> Student : recordings + materials unlocked
-    note over Service, DB : Replay gives recordings and materials only:\nno live sessions, assignments or grades.
+    Service -> DB : UPSERT enrollment (Type Replay, Pending)
+    opt approval-based course
+      Service -> DB : require teacher acceptance (see 34)
+    end
+    alt approval granted or Open
+      opt payment required
+        Service -> Pay : BeginCheckout(replay price)
+        Pay -> Gateway : create checkout
+        API --> Client : checkout URL
+        Page -> Gateway : redirect
+        Gateway -> Pay : verified webhook (see 33)
+      end
+      Service -> DB : set Active only once all gates satisfied
+      Page --> Student : non-live access unlocked
+    else approval not granted
+      Page --> Student : await approval / unavailable
+    end
+    note over Service, DB : Replay can start before course completion, including continuous courses.\nReplay: recordings, materials, assignments, non-live quizzes, grades,\ncertificates and teacher messaging; no live sessions, live quizzes or WhatsApp.\nTrack actual recording coverage instead of attendance; if weighted, use fraction of eligible published recordings watched.
   end
 end
 @enduml

@@ -1,23 +1,36 @@
 @startuml 77-access-control-for-private-tajweed-results
 !include _style.iuml
 title Access control for private Tajweed results
-actor "Teacher or admin" as P0
+actor "Authenticated user" as P0
 box "Frontend (React)" #EEF4FB
 participant "Client" as P1
 participant "HTTP request" as P2
 end box
 box "Backend (ASP.NET Core)" #FBF5EA
 participant "Student policy" as P3
+participant "Attempt API" as P4
 end box
+database "SQL Server" as P5
 P0 -> P1 : Request private results
 P1 -> P2 : Send authenticated request
 P2 -> P3 : GET /tajweed/progress or /tajweed/attempts
 alt Identity missing or invalid
 P3 --> P2 : 401 Unauthorized
-else Authenticated non-student
+else Authenticated without Student role
 P3 --> P2 : 403 Forbidden
-P2 --> P1 : Return access error
-P1 --> P0 : Display denial without exposing results
+else Authenticated with Student role
+P3 -> P4 : Resolve authenticated StudentUserId
+P4 -> P5 : Read only attempts owned by this user
+alt Requested attempt not owned or absent
+P5 --> P4 : No matching attempt
+P4 --> P2 : 404 Not Found
+else Owned attempt or own history/progress
+P5 --> P4 : Return only owner-scoped data
+P4 --> P2 : Return private result
 end
-caption Implemented | Backend only
+end
+P2 --> P1 : Return result or access error
+P1 --> P0 : Show permitted data or denial
+note over P1,P4: Target: a user who also teaches may use their own Student data; role toggle integration is not verified.
+caption Implemented owner checks in feature branch | Multi-role target unverified
 @enduml

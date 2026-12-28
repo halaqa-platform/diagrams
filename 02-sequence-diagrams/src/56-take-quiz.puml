@@ -1,7 +1,7 @@
 @startuml 56-take-quiz
 !include _style.iuml
 title Take a quiz and calculate automatic scores
-caption SRS §3.1.8, §3.1.14 / QZ5, GR4 | Proposed workflow
+caption Target design | Backend implementation requires verification
 actor "Student" as u
 box "Frontend (React)" #EEF4FB
 participant "Assessment / grade screen" as f
@@ -15,10 +15,10 @@ database "Quizzes / attempts / grades" as d
 u -> f : Start quiz
 f -> c : Request quiz questions
 c -> a : Request quiz questions
-a -> s : Load quiz and attempt limits
+a -> s : Load non-live quiz and attempt limits; require active Live or Replay entitlement
 s -> d : Read published quiz and prior attempts
 d --> s : Questions and attempt count
-alt Attempt available
+alt Eligible enrollment and attempt available
 s -> d : Create attempt
 s --> a : Return questions
 a --> c : Display quiz

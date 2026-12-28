@@ -1,6 +1,6 @@
 @startuml 38-per-session-payment
 !include _style.iuml
-title Per-session payment before a session; unpaid at start → admin notified
+title Per-session payment before a session; unpaid at start → authorized owner notified
 
 participant "Scheduled job" as Job
 box "Backend (ASP.NET Core)" #FBF5EA
@@ -10,7 +10,7 @@ database "SQL Server" as DB
 participant "Notification service" as Notify
 participant "Payment flow\n(32 + 33)" as Pay
 actor "Student" as Student
-actor "Academy admin" as Admin
+actor "Academy admin / independent teacher" as Admin
 
 == Before the session (e.g. 24 h) ==
 Job -> Service : run
@@ -26,7 +26,7 @@ Pay -> DB : payment Succeeded, linked to session
 Job -> Service : run at StartsAtUtc
 Service -> DB : enrolled per-session students\nwithout a paid payment for this session
 alt any unpaid
-  Service -> Notify : academy admin: list of unpaid students
+  Service -> Notify : authorized academy admin / independent teacher: list of unpaid students
   Notify -> Admin : "<n> students have not paid for this session"
   note right of Service : No automatic block;\nthe admin decides.
 else all paid

@@ -1,6 +1,7 @@
 @startuml 14-send-invitation
 !include _style.iuml
 title Academy invites a teacher or an admin by email
+caption Target design | Backend implementation requires verification
 
 actor "Academy admin\n(or owner)" as Admin
 actor "Invited person" as Invitee
@@ -12,7 +13,7 @@ box "Backend (ASP.NET Core)" #FBF5EA
   participant "AcademyInvitationEndpoints\nPOST /academies/{id}/invitations" as API
   participant "AcademyInvitationService" as Service
   participant "AcademyAccessService" as Access
-  participant "InvitationCode /\nInvitationEmail" as Code
+  participant "Invitation token /\nInvitationEmail" as Code
 end box
 database "SQL Server" as DB
 participant "Email sender" as Mail
@@ -36,12 +37,11 @@ else allowed
     Card --> Admin : "Already invited / already a member"
   else admin invitation to an email that has an account
     API --> Client : 409 email email_has_account
-  else teacher invitation to an account that is not a Teacher
-    API --> Client : 409 email email_has_other_role
-    note right : One role per account.
+  else existing invitee is not eligible for invited role
+    API --> Client : 409 role_not_eligible
   else ok
-    Service -> Code : new link token (32 bytes)\n+ NewUniqueCodeAsync ("K7QX-M2PA")
-    Service -> DB : INSERT AcademyInvitations\n(Role, TokenHash, CodeHash, Pending, expires in 14 days)
+    Service -> Code : new single-use invitation link token
+    Service -> DB : INSERT AcademyInvitations\n(Role, TokenHash, Pending, expires in 14 days)
     Service -> DB : academy name; does a teacher\ninvitee already have an account?
     Service -> Code : InvitationEmail.Build(academy, role, hasAccount)
     Service -> Mail : send email
@@ -51,7 +51,7 @@ else allowed
       API --> Client : 201 { invitationId, expiresAt }
       Card -> Client : listInvitations(academyId)
       Card --> Admin : "Invitation sent" + pending list
-      Mail -> Invitee : "<Academy> invited you to join as a teacher/an admin"\nno account → code + sign-up link\nhas account → "log in and accept" link
+      Mail -> Invitee : "<Academy> invited you to join as a teacher/an admin"\nno account: sign-up via link\nexisting account: log in and accept via link
     end
   end
 end

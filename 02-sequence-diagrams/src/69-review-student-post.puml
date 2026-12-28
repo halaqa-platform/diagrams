@@ -1,7 +1,7 @@
 @startuml 69-review-student-post
 !include _style.iuml
 title Submit and review a student post
-caption SRS §3.1.10 / FD4 | Proposed workflow
+caption Target design | Backend implementation requires verification
 actor "Student" as u
 box "Frontend (React)" #EEF4FB
 participant "Feed screen" as f
@@ -14,17 +14,17 @@ end box
 database "Feed posts" as d
 participant "Teacher" as p
 participant "Background jobs / notifications" as w
-u -> f : Compose student post
+u -> f : Compose student post; choose audience (default Friends)
 f -> c : Submit for review
 c -> a : Submit for review
-a -> s : Validate post
+a -> s : Validate post, audience and context
 s -> d : Save pending post
 d --> s : Pending post ID
 s --> a : Return pending status
 a --> c : Return submission result
 c --> f : Return response
 f --> u : Show awaiting review
-p -> f : Teacher opens review queue
+p -> f : Authorized teacher opens scoped review queue
 f -> c : Submit approve or reject decision
 c -> a : Submit approve or reject decision
 a -> s : Process review decision

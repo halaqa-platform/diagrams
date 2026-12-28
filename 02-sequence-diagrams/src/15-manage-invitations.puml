@@ -1,6 +1,7 @@
 @startuml 15-manage-invitations
 !include _style.iuml
 title List, resend and cancel pending invitations
+caption Target design | Backend implementation requires verification
 
 actor "Academy admin\n(or owner)" as Admin
 box "Frontend (React)" #EEF4FB
@@ -32,10 +33,10 @@ alt Resend
   else not pending any more
     API --> Card : 409
   else ok
-    Service -> DB : new TokenHash + new CodeHash,\nnew expiry (old code stops working)
-    Service -> Mail : new email with the new code
+    Service -> DB : new TokenHash, new expiry\n(old link stops working)
+    Service -> Mail : new email with the new link
     API --> Card : 204
-    Card --> Admin : "A new code was sent"
+    Card --> Admin : "A new link was sent"
   end
 else Cancel
   Admin -> Card : Cancel
